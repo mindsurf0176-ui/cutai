@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from editstyle.catalog import get_style, list_styles, main, read_style, search_styles
+from editstyle.library import StyleLibrary
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -151,10 +152,16 @@ class StyleCLITests(unittest.TestCase):
 @unittest.skipIf(ClientSession is None, "Install mcp<2 to run protocol integration")
 class StyleMCPTests(unittest.IsolatedAsyncioTestCase):
     async def test_real_stdio_session(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        library = StyleLibrary(Path(directory.name))
+        saved_text = "# 내 인터뷰\n> EDITSTYLE v1\n## Rules\n- Keep pauses."
+        library.add("my-interview", saved_text)
         params = StdioServerParameters(
             command=sys.executable,
             args=["-m", "editstyle.mcp_server"],
-            cwd=str(Path(__file__).resolve().parent.parent),
+            cwd=str(ROOT),
+            env={"EDITSTYLE_HOME": directory.name},
         )
         async with (
             stdio_client(params) as (reader, writer),
@@ -167,11 +174,21 @@ class StyleMCPTests(unittest.IsolatedAsyncioTestCase):
             tools = (await client.list_tools()).tools
             self.assertEqual({t.name for t in tools}, {
                 "editstyle_list_styles", "editstyle_get_style", "editstyle_read_style",
-                "editstyle_search_styles",
+                "editstyle_search_styles", "editstyle_list_saved_styles", "editstyle_get_saved_style",
             })
             self.assertTrue(all(t.annotations.readOnlyHint for t in tools))
             self.assertTrue(all(t.annotations.destructiveHint is False for t in tools))
             self.assertTrue(all(t.annotations.openWorldHint is False for t in tools))
+            saved = await client.call_tool("editstyle_list_saved_styles", {"query": "인터뷰"})
+            self.assertFalse(saved.isError)
+            self.assertEqual(saved.structuredContent["result"], [
+                {"id": "my-interview", "name": "내 인터뷰"},
+            ])
+            loaded = await client.call_tool("editstyle_get_saved_style", {"style_id": "my-interview"})
+            self.assertFalse(loaded.isError)
+            self.assertEqual(json.loads(loaded.content[0].text)["markdown"], saved_text)
+            invalid_saved = await client.call_tool("editstyle_get_saved_style", {"style_id": "../README"})
+            self.assertTrue(invalid_saved.isError)
             catalog = await client.call_tool("editstyle_list_styles", {})
             self.assertFalse(catalog.isError)
             search = await client.call_tool("editstyle_search_styles", {"query": "SIZZLE overhead"})

@@ -28,6 +28,8 @@ host settings, launch the legacy companion, or switch editors without a request.
 ## Find or create the style
 
 Prefer the user's own style over a generic preset. If editstyle MCP is available,
+`editstyle_list_saved_styles` and `editstyle_get_saved_style` find and load entries
+from the user's local library. Ask before choosing between ambiguous matches.
 `editstyle_list_styles` and `editstyle_search_styles` find authored starter presets;
 `editstyle_get_style` retrieves full text and `editstyle_read_style` reads supplied
 Markdown. Search is literal keyword matching, not a recommendation or measurement.
@@ -44,6 +46,10 @@ a profile. [assets/EDITSTYLE.template.md](assets/EDITSTYLE.template.md) is an
 unmeasured starting document, not evidence about the user's footage. Save to the
 user's chosen location; preserve an existing profile unless replacement was asked
 for. Keep source observations, inference, user choices, and unknowns distinct.
+If the user wants the file in their reusable library and the CLI is already
+available, use `editstyle library add <file> --id <style-id>`. Confirm before
+replacing an existing entry. The CLI can export exact Markdown for sharing, or a
+brief for editors without a connector. Do not install the CLI just to save a file.
 
 For a reference video, inspect what the available media tools can actually expose:
 shot boundaries, sampled frames, transcript and audio. Cite timestamps for observed

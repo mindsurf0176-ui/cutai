@@ -75,12 +75,8 @@ def list_styles() -> list[dict]:
     ]
 
 
-def search_styles(query: str) -> list[dict]:
-    """Match every whitespace-separated term against preset ID, name and Markdown.
-
-    Matching uses Unicode casefold and literal substrings, not semantic search.
-    Queries must contain 1–200 characters and at least one non-whitespace term.
-    """
+def search_terms(query: str) -> list[str]:
+    """Validate a literal keyword query and normalize its terms."""
     if not isinstance(query, str):
         raise ValueError("Search query must be a string")
     if not query.strip():
@@ -89,7 +85,12 @@ def search_styles(query: str) -> list[dict]:
         raise ValueError(f"Search query exceeds {MAX_SEARCH_LENGTH} characters")
     if any(not char.isprintable() and not char.isspace() for char in query):
         raise ValueError("Search query contains unsupported control characters")
-    terms = query.casefold().split()
+    return query.casefold().split()
+
+
+def search_styles(query: str) -> list[dict]:
+    """Match every normalized term against preset ID, name and Markdown."""
+    terms = search_terms(query)
     results = []
     for path in sorted(PRESETS.glob("*.md")):
         style = read_style(path.read_text(encoding="utf-8"))
@@ -111,6 +112,8 @@ def get_style(style_id: str) -> dict:
 
 
 def main() -> None:
+    from editstyle.library import add_library_commands, read_document, run_library_command
+
     parser = argparse.ArgumentParser(description="editstyle portable editing styles (no rendering)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list")
@@ -121,6 +124,7 @@ def main() -> None:
     get.add_argument("--markdown", action="store_true", help="Print the exact original Markdown")
     read = commands.add_parser("read")
     read.add_argument("file", type=Path)
+    add_library_commands(commands)
     args = parser.parse_args()
     try:
         if args.command == "list":
@@ -129,12 +133,16 @@ def main() -> None:
             result = search_styles(args.query)
         elif args.command == "get":
             result = get_style(args.style_id)
+        elif args.command == "read":
+            result = read_style(read_document(args.file))
         else:
-            result = read_style(args.file.read_text(encoding="utf-8"))
+            result = run_library_command(args)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     if args.command == "get" and args.markdown:
-        sys.stdout.buffer.write(result["markdown"].encode("utf-8"))
+        result = result["markdown"]
+    if isinstance(result, str):
+        sys.stdout.buffer.write(result.encode("utf-8"))
         return
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

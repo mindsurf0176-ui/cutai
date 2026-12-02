@@ -20,6 +20,36 @@ editstyle 스킬 + EDITSTYLE.md
 도구가 없으면 스타일 문서와 편집 지침을 만듭니다. 현재 모든 편집기에서
 자동 편집이 검증되었다는 뜻은 아닙니다.
 
+## 스타일을 저장하고 다음 영상에 쓰기
+
+스타일은 일반 Markdown 파일이에요. 편집기나 계정에 묶이지 않아요. 받은 파일의
+출처와 규칙을 확인한 뒤 내 보관함에 넣거나, 빈 템플릿으로 내 스타일을 만들 수 있어요.
+
+```bash
+# 저장소 루트에서 CLI 설치 (Python 3.10+)
+python3 -m pip install .
+
+# 내 스타일 만들기: 파일을 열어 편집 규칙을 적은 뒤 보관
+editstyle library new "내 브이로그 스타일" -o my-vlog.md
+editstyle library add my-vlog.md --id my-vlog
+
+# 받은 스타일 가져오기: 여기서는 저장소에 포함된 예시 파일 사용
+editstyle library add examples/calm-interview.editstyle.md --id calm-interview
+editstyle library list "인터뷰"
+
+# 새 작업에 재사용하거나 원본 스타일 파일 공유
+editstyle library brief calm-interview --goal "3분 인터뷰에서 답변의 맥락 살리기" -o brief.md
+editstyle library export calm-interview -o shared-editstyle.md
+```
+
+편집 지침은 쓰던 편집기 옆에서 참고하거나 편집자·AI에게 전달할 수 있어요.
+자동으로 타임라인을 만들거나 효과를 적용하지는 않아요. 자동 적용은 별도로 연결한
+편집기 도구가 실제로 지원하는 기능에 한해 가능해요.
+
+보관함은 기본적으로 `~/.editstyle/styles/`에 저장돼요. 별도 폴더를 쓰려면
+`EDITSTYLE_HOME`에 경로를 지정하세요. 파일을 가져올 때 줄바꿈과 알 수 없는 섹션까지
+그대로 남겨요. 같은 ID는 `--replace`를 명시한 경우에만 바뀌어요.
+
 ## 스킬로 시작하기
 
 `skills/editstyle/` 전체 폴더를 호스트의 스킬 폴더에 넣습니다. Python이나
@@ -56,7 +86,7 @@ editstyle read /absolute/path/EDITSTYLE.md
 editstyle-mcp
 ```
 
-MCP는 목록·키워드 검색·원문 조회·문서 읽기만 제공합니다. 영상 분석, 모델 호출,
+MCP는 개인 보관함과 기본 프리셋의 목록·키워드 검색·원문 조회, 제공된 문서 읽기를 지원합니다. 영상 분석, 모델 호출,
 편집기 조작, 파일 저장은 하지 않습니다. 7개 프리셋은 작성된 시작점이며 실제
 레퍼런스 분석 결과가 아닙니다. 내 스타일은 일반 Markdown 파일로 보관합니다.
 
