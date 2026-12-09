@@ -12,7 +12,8 @@ include scripts/build-plugins.py
 include scripts/build-skill.py
 include scripts/qa-plugin-panel.cjs
 include docs/PLUGINS.md
-recursive-include skills/editstyle *.md
+recursive-include skills/editstyle *.md *.json
+include plugin.json
 include docs/STYLE_REBOOT.md
 include docs/SKILL_QA.md
 include docs/PRODUCT_DIRECTION.md
@@ -22,6 +23,7 @@ include docs/LEGACY_CUTAI.md
 include docs/legacy-pyproject.toml
 
 include tests/test_effects.py
+include tests/test_profile.py
 include examples/muhan-sangsa-reaction.editstyle.md
 include tests/test_scenes.py
 include examples/muhan-sangsa-scene-target.json

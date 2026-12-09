@@ -46,3 +46,38 @@
 - ✅ Cut on the beat whenever possible
 - ✅ Use speed ramps for dramatic dance moments
 - ✅ High contrast and saturated colors for visual impact
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": false,
+    "cutInternalSilence": false,
+    "noiseDb": -34,
+    "minSilenceSec": 0.3
+  },
+  "transitions": {
+    "fadeInSec": 0.2,
+    "fadeOutSec": 0.2,
+    "defaultCut": "hard",
+    "dissolveSec": 0.2
+  },
+  "visual": {
+    "brightness": 0.95,
+    "contrast": 1.25,
+    "saturate": 1.3
+  },
+  "audio": {
+    "fadeInSec": 0,
+    "fadeOutSec": 0
+  },
+  "captions": {
+    "enabled": false,
+    "preset": "default",
+    "position": "bottom"
+  }
+}
+```

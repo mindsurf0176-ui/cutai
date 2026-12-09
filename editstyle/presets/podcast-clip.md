@@ -38,6 +38,40 @@
 - **Cold open**: yes — the most provocative/interesting quote first
 - **Intro**: speaker names overlay (3s)
 - **Segments**: follow the conversation's natural topic shifts
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": false,
+    "cutInternalSilence": false,
+    "noiseDb": -42,
+    "minSilenceSec": 2.0
+  },
+  "transitions": {
+    "fadeInSec": 0.1,
+    "fadeOutSec": 0.1,
+    "defaultCut": "hard"
+  },
+  "visual": {
+    "brightness": 1.0,
+    "contrast": 1.0,
+    "saturate": 1.0
+  },
+  "audio": {
+    "fadeInSec": 1.0,
+    "fadeOutSec": 1.0
+  },
+  "captions": {
+    "enabled": true,
+    "preset": "bold",
+    "position": "middle"
+  }
+}
+```
 - **Outro**: cut at the punchline or insight peak, no fade
 
 ## Rules

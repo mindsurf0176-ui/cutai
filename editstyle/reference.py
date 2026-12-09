@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import subprocess
@@ -19,6 +20,10 @@ SCENE_THRESHOLD = 0.30
 DISPLAY_LIMIT = 40
 TIMEOUT_SECONDS = 120
 TIMESTAMP = re.compile(r"\[Parsed_showinfo_\d+ @ [^\]]+\]\s+n:\s*\d+\s+pts:\s*\S+\s+pts_time:\s*(\S+)")
+SILENCE_START = re.compile(r"silence_start:\s*([0-9]+(?:\.[0-9]+)?)")
+SILENCE_END = re.compile(r"silence_end:\s*([0-9]+(?:\.[0-9]+)?)")
+EBUR_INTEGRATED = re.compile(r"^\s*I:\s*(-?[0-9]+(?:\.[0-9]+)?)\s+LUFS", re.MULTILINE)
+EBUR_PEAK = re.compile(r"^\s*Peak:\s*(-?[0-9]+(?:\.[0-9]+)?)\s+dBFS", re.MULTILINE)
 
 
 def scene_candidates(video: Path) -> list[float]:
@@ -62,9 +67,96 @@ def time_label(seconds: float) -> str:
     return f"{minutes:02d}:{millis / 1000:06.3f}"
 
 
+def probe_media(video: Path) -> dict | None:
+    """Safely inspect container/stream metadata via ffprobe; fail-soft returns None."""
+    demuxer = DEMUXERS.get(video.suffix.lower())
+    if demuxer is None or not video.is_file():
+        return None
+    input_options = ["-enable_drefs", "0"] if demuxer == "mov" else []
+    command = [
+        "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-f", demuxer,
+        *input_options, "-show_entries", "format=duration:stream=codec_type,width,height,r_frame_rate",
+        "-of", "json", "-i", str(video.resolve()),
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=15, check=True)
+        data = json.loads(result.stdout or "{}")
+    except (FileNotFoundError, subprocess.TimeoutExpired, subprocess.CalledProcessError, json.JSONDecodeError, OSError):
+        return None
+    streams = data.get("streams") if isinstance(data.get("streams"), list) else []
+    video_stream = next((s for s in streams if isinstance(s, dict) and s.get("codec_type") == "video"), None)
+    width = video_stream.get("width") if isinstance(video_stream, dict) else None
+    height = video_stream.get("height") if isinstance(video_stream, dict) else None
+    ratio = None
+    if isinstance(width, int) and isinstance(height, int) and width > 0 and height > 0:
+        divisor = math.gcd(width, height)
+        ratio = f"{width // divisor}:{height // divisor}"
+    raw_duration = data.get("format", {}).get("duration") if isinstance(data.get("format"), dict) else None
+    try:
+        duration = float(raw_duration) if raw_duration is not None else None
+    except (TypeError, ValueError):
+        duration = None
+    if duration is not None and not (math.isfinite(duration) and duration > 0):
+        duration = None
+    return {
+        "width": width if isinstance(width, int) and width > 0 else None,
+        "height": height if isinstance(height, int) and height > 0 else None,
+        "aspect_ratio": ratio,
+        "duration": duration,
+        "has_audio": any(isinstance(s, dict) and s.get("codec_type") == "audio" for s in streams),
+        "has_subtitle_stream": any(isinstance(s, dict) and s.get("codec_type") == "subtitle" for s in streams),
+    }
+
+
+def audio_observations(video: Path, duration: float | None = None) -> dict | None:
+    """Measure local silence intervals and EBU R128 loudness; fail-soft returns None."""
+    demuxer = DEMUXERS.get(video.suffix.lower())
+    if demuxer is None or not video.is_file():
+        return None
+    input_options = ["-enable_drefs", "0"] if demuxer == "mov" else []
+    command = [
+        "ffmpeg", "-hide_banner", "-nostdin", "-nostats", "-loglevel", "info", "-xerror",
+        "-protocol_whitelist", "file", "-f", demuxer, *input_options,
+        "-t", str(SCAN_SECONDS), "-i", str(video.resolve()), "-vn", "-sn", "-dn",
+        "-af", "silencedetect=noise=-36dB:d=0.35,ebur128=peak=true", "-f", "null", "-",
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, timeout=TIMEOUT_SECONDS, check=True)
+    except (FileNotFoundError, subprocess.TimeoutExpired, subprocess.CalledProcessError, OSError):
+        return None
+    stderr = result.stderr.decode("utf-8", errors="replace")
+    limit = min(duration, float(SCAN_SECONDS)) if duration and duration > 0 else float(SCAN_SECONDS)
+    silences: list[tuple[float, float]] = []
+    pending: float | None = None
+    for line in stderr.splitlines():
+        if m_start := SILENCE_START.search(line):
+            pending = max(0.0, min(limit, float(m_start.group(1))))
+            continue
+        if m_end := SILENCE_END.search(line):
+            end = max(0.0, min(limit, float(m_end.group(1))))
+            start = pending if pending is not None else 0.0
+            if end > start:
+                silences.append((start, end))
+            pending = None
+    if pending is not None and limit > pending + 0.01:
+        silences.append((pending, limit))
+    silence_total = sum(end - start for start, end in silences)
+    lufs_matches = EBUR_INTEGRATED.findall(stderr)
+    peak_matches = EBUR_PEAK.findall(stderr)
+    return {
+        "silence_count": len(silences),
+        "median_silence_sec": median(end - start for start, end in silences) if silences else None,
+        "non_silent_ratio": max(0.0, min(1.0, 1.0 - silence_total / limit)) if limit > 0 else None,
+        "integrated_lufs": float(lufs_matches[-1]) if lufs_matches else None,
+        "true_peak_dbfs": float(peak_matches[-1]) if peak_matches else None,
+    }
+
+
 def reference_draft(video: Path, name: str) -> tuple[str, int]:
     title = style_title(name)
     candidates = scene_candidates(video)
+    media = probe_media(video)
+    audio = audio_observations(video, media.get("duration") if media else None) if media and media.get("has_audio") else None
     lines = [
         title, "", "> EDITSTYLE v1", "> Source: local reference video; machine-generated draft",
         "> Status: review required; measurements are not editing instructions", "",
@@ -84,9 +176,29 @@ def reference_draft(video: Path, name: str) -> tuple[str, int]:
             lines.append(f"- Showing the first {DISPLAY_LIMIT} candidates. The count and median use all candidates.")
     else:
         lines.append("- No candidate passed the threshold. This does not establish that the video has no cuts.")
+    if media is not None:
+        dims = f"{media['width']}x{media['height']} ({media['aspect_ratio']})" if media.get("width") and media.get("height") else "unknown dimensions"
+        dur_text = f"{media['duration']:.3f}s" if media.get("duration") is not None else "unknown duration"
+        lines.append(
+            f"- Media stream facts: {dims}, duration {dur_text}, "
+            f"audio {'present' if media.get('has_audio') else 'absent'}, "
+            f"subtitle stream {'present' if media.get('has_subtitle_stream') else 'absent'}."
+        )
+    if audio is not None:
+        parts = [f"silence intervals: {audio['silence_count']}"]
+        if audio["median_silence_sec"] is not None:
+            parts.append(f"median silence: {audio['median_silence_sec']:.3f}s")
+        if audio["non_silent_ratio"] is not None:
+            parts.append(f"non-silent share: {audio['non_silent_ratio'] * 100:.1f}%")
+        if audio["integrated_lufs"] is not None:
+            parts.append(f"integrated loudness: {audio['integrated_lufs']:.1f} LUFS")
+        if audio["true_peak_dbfs"] is not None:
+            parts.append(f"true peak: {audio['true_peak_dbfs']:.1f} dBFS")
+        lines.append(f"- Audio observations (first {SCAN_SECONDS}s at most, -36dB / 0.35s): {'; '.join(parts)}.")
     lines += [
         "- Review the candidate frames: motion and flashes can register as changes, and real cuts can be missed.",
-        "- Not assessed: transition types, color grading, audio, subtitles, or editorial structure.",
+        "- Not assessed: transition types, color grading, subtitle typography, audio mix intent, or editorial structure.",
+        "- Note: Measured media and audio figures are observations only, not automatic editing instructions.",
         "",
     ]
     return "\n".join(lines), len(candidates)

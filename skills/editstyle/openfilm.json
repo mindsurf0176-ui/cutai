@@ -1,0 +1,22 @@
+{
+  "kind": "style",
+  "icon": "layers",
+  "requires": [
+    "film",
+    "cut"
+  ],
+  "title": {
+    "en": "Edit Style",
+    "ko": "편집 스타일",
+    "ja": "編集スタイル",
+    "es": "Estilo de edición",
+    "zh-CN": "剪辑风格"
+  },
+  "summary": {
+    "en": "Save, inspect, and apply reusable EDITSTYLE.md pacing, caption, motion, and color rules.",
+    "ko": "재사용 가능한 EDITSTYLE.md 호흡·자막·모션·색감 스타일을 저장하고 적용합니다.",
+    "ja": "再利用できる EDITSTYLE.md のテンポ・字幕・動き・色味のスタイルを保存・適用します。",
+    "es": "Guarda y aplica estilos EDITSTYLE.md de ritmo, subtítulos, movimiento y color.",
+    "zh-CN": "保存并应用可复用的 EDITSTYLE.md 节奏、字幕、动态与色彩风格。"
+  }
+}

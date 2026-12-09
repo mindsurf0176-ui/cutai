@@ -76,3 +76,25 @@
 - 관찰: 압박 면접 클립의 약 00:04 프레임에서 영상에 합성된 문구를 확인했다. 약 00:19와 00:22 표본에서는 같은 문구가 읽히지 않았다. 재생 프레임의 표본 확인이며, 자막의 정확한 시작·끝은 측정하지 않았다.
 - 미검증: 리액션 컷 전 정적 길이, 줌 비율과 키프레임, 오디오 효과, 다른 회차에서의 반복 여부. 위 숫자들은 OpenFilm에서 원본과 효과 적용본을 비교하기 위한 시작값이다.
 - 대조 후보: [MBCentertainment · 무한상사 업무 능력 평가](https://www.youtube.com/watch?v=BjDCzTc0eyI). 이번에는 분석하지 않았다.
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": false,
+    "cutInternalSilence": false,
+    "minSilenceSec": 0.6
+  },
+  "transitions": {
+    "defaultCut": "hard"
+  },
+  "captions": {
+    "enabled": true,
+    "preset": "bold",
+    "position": "bottom"
+  }
+}
+```

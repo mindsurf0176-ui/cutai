@@ -46,3 +46,39 @@
 - ✅ Always show ingredient additions in real-time
 - ✅ Keep knife work and plating at normal speed (no speed-up)
 - ✅ Include at least one overhead shot if available
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": false,
+    "cutInternalSilence": false,
+    "noiseDb": -38,
+    "minSilenceSec": 1.5
+  },
+  "transitions": {
+    "fadeInSec": 0.3,
+    "fadeOutSec": 0.3,
+    "defaultCut": "dissolve",
+    "dissolveSec": 0.6
+  },
+  "visual": {
+    "brightness": 1.05,
+    "contrast": 1.1,
+    "saturate": 1.2
+  },
+  "audio": {
+    "bgmVolume": 0.1,
+    "fadeInSec": 1.5,
+    "fadeOutSec": 1.5
+  },
+  "captions": {
+    "enabled": true,
+    "preset": "clean-bottom",
+    "position": "bottom"
+  }
+}
+```

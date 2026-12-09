@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "editstyle",
+  "version": "0.3.0",
+  "description": "Portable video editing styles (EDITSTYLE.md) with structured pacing, caption, motion, color, and reaction-shot plans.",
+  "license": "MIT",
+  "extensions": {
+    "dev.openfilm": {
+      "kind": "style",
+      "icon": "layers",
+      "requires": [
+        "film",
+        "cut"
+      ],
+      "title": {
+        "en": "Edit Style",
+        "ko": "편집 스타일",
+        "ja": "編集スタイル",
+        "es": "Estilo de edición",
+        "zh-CN": "剪辑风格"
+      },
+      "summary": {
+        "en": "Portable EDITSTYLE.md presets, personal library, and non-destructive timeline style plans.",
+        "ko": "휴대용 EDITSTYLE.md 프리셋, 개인 보관함, 비파괴 타임라인 스타일 적용 계획.",
+        "ja": "ポータブルな EDITSTYLE.md プリセット、個人ライブラリ、非破壊タイムライン適用計画。",
+        "es": "Ajustes EDITSTYLE.md portables, biblioteca personal y planes no destructivos.",
+        "zh-CN": "便携式 EDITSTYLE.md 预设、个人风格库与非破坏性时间线应用方案。"
+      },
+      "about": "reusable EDITSTYLE.md editing profiles, presets, and timing plans for timelines"
+    }
+  }
+}

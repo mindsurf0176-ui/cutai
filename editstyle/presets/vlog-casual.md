@@ -31,3 +31,40 @@
 - **Enabled**: yes
 - **Position**: bottom
 - **Size**: large
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": true,
+    "cutInternalSilence": true,
+    "noiseDb": -38,
+    "minSilenceSec": 0.8,
+    "padStartSec": 0.06,
+    "padEndSec": 0.12,
+    "internalGapSec": 0.06,
+    "tailBreathSec": 0.2
+  },
+  "transitions": {
+    "fadeInSec": 0.3,
+    "fadeOutSec": 0.3,
+    "defaultCut": "hard"
+  },
+  "visual": {
+    "brightness": 1.05,
+    "contrast": 1.05,
+    "saturate": 1.1
+  },
+  "audio": {
+    "bgmVolume": 0.12
+  },
+  "captions": {
+    "enabled": true,
+    "preset": "clean-bottom",
+    "position": "bottom"
+  }
+}
+```

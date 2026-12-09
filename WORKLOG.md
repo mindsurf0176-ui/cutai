@@ -1,0 +1,22 @@
+# WORKLOG
+
+## 2026-12-09 · Montic 연동용 editstyle-profile 스키마·초 단위 플래닝·에이전트 플러그인 확장
+
+- **사용자 요청**: `editstyle`을 Montic(`video-genex`)에 쓸 수 있도록 개선·보완한다. 작업 전 미커밋 변경분을 먼저 정리한 뒤 B안(단기 `EDITSTYLE.md` 어댑터 + 장기 `editstyle` 구조화 스키마·초 단위 플래닝·OpenFilm/Montic 플러그인 호환)으로 진행한다.
+- **에이전트 판단**:
+  - 작업 전 기존 미커밋 작업 22건을 점검 후 커밋(`c082528`)해 기준선을 분리했다.
+  - 기존 `editstyle`의 정밀 프레임 기반 `plan-effects`/`plan-scenes`는 Premiere 등 프레임 단위 편집기 호환을 위해 유지하고, 초 단위 타임라인(`film.html`)을 쓰는 Montic을 위해 `plan_effects_seconds`·`plan_scenes_seconds`와 `--start-sec`/`--end-sec`, 읽기 전용 MCP 도구 `editstyle_plan_effects_seconds`·`editstyle_plan_scenes_seconds`를 병렬 추가했다.
+  - 사람용 서술(`## Rhythm`, `## Visual`, `## Audio`, `## Subtitles` 등)만으로는 Montic 파이프라인·Studio UI가 값을 추정해야 하므로 `## Profile` 아래 `editstyle-profile` JSON 블록 스키마(`editstyle/profile.py`)를 도입하고, 허용 키·범위·hex/rgb/rgba 색상·중복 키를 엄격 검증하되 누락 필드에 기본값을 임의로 채우지 않도록 했다.
+  - 기존 프리셋 8종(`cinematic`, `cooking-show`, `muhan-sangsa-reaction`, `music-video`, `podcast-clip`, `shorts-reels`, `tech-review`, `vlog-casual`)에 `## Profile`을 보강하고, Montic 핵심 프리셋 3종(`shorts-punchy`, `narrated-clean`, `cinematic-calm`)을 추가해 두 저장소가 같은 11종 프리셋을 공유하도록 구성했다.
+  - `reference.py`의 `draft` 명령은 FFmpeg/ffprobe가 있을 때만 무음 구간(`silencedetect=-36dB:d=0.35`)·음량(`ebur128`) 관측치를 `## Evidence`에 fail-soft로 보강하며 파일명·로컬 경로 노출과 `## Profile` 임의 생성은 금지했다.
+  - Agent Plugin 1.0 및 OpenFilm/Montic 스킬 로더와 호환되도록 `plugin.json`, `skills/editstyle/openfilm.json`, `references/{profile,montic}.md`를 추가했고, OpenFilm `skillFileProblems`의 비라틴 문자 검사를 통과하도록 `SKILL.md` 내 한국어 예시를 백틱으로 감쌌다.
+- **변경 파일**:
+  - 신규: `editstyle/profile.py`, `editstyle/presets/{shorts-punchy,narrated-clean,cinematic-calm}.md`, `plugin.json`, `skills/editstyle/openfilm.json`, `skills/editstyle/references/{profile,montic}.md`, `tests/test_profile.py`, `WORKLOG.md`
+  - 수정: `editstyle/{catalog,effects,library,mcp_server,reference,scenes}.py`, `editstyle/presets/{cinematic,cooking-show,muhan-sangsa-reaction,music-video,podcast-clip,shorts-reels,tech-review,vlog-casual}.md`, `skills/editstyle/SKILL.md`, `scripts/build-skill.py`, `MANIFEST.in`, `.github/workflows/ci.yml`, `tests/{test_skill_bundle,test_style_bridge}.py`
+- **확인**:
+  - `.venv/bin/ruff check ...` 통과(오류 0건).
+  - `.venv/bin/python -m unittest tests.test_style_bridge tests.test_style_library tests.test_effects tests.test_scenes tests.test_profile tests.test_reference_draft tests.test_skill_bundle -v` (55 tests 통과).
+  - `.venv/bin/python scripts/build-skill.py` (`dist/skills/editstyle-skill.zip` 재생성) 및 OpenFilm `checkPlugin('/Users/minseo/orca/projects/editStyle')`(`errors: []`, `warnings: []`, `skillFileProblems` 0건) 통과.
+  - `git diff --check` 공백 오류 없음. 원격 `git push`는 수행하지 않음.
+- **남은 일**:
+  - `feature/reference-draft` 브랜치 Stage 1 변경분 커밋 및 필요 시 Montic·실제 촬영 레퍼런스 추가 검증.

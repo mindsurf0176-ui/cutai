@@ -8,8 +8,9 @@ import re
 import sys
 from pathlib import Path
 
-from editstyle.effects import load_structured_json, plan_effects, read_effects
-from editstyle.scenes import plan_scenes, read_scene_recipe
+from editstyle.effects import load_structured_json, plan_effects, plan_effects_seconds, read_effects
+from editstyle.profile import read_profile
+from editstyle.scenes import plan_scenes, plan_scenes_seconds, read_scene_recipe
 
 PRESETS = Path(__file__).resolve().parent / "presets"
 SECTIONS = ("Rhythm", "Transitions", "Visual", "Audio", "Subtitles", "Patterns", "Rules")
@@ -76,13 +77,16 @@ def read_style(markdown: str) -> dict:
     scenes = read_scene_recipe(result["sections"], recipe)
     if scenes is not None:
         result["scene_recipe"] = scenes
+    profile = read_profile(result["sections"])
+    if profile is not None:
+        result["profile"] = profile
     return result
 
 
 def list_styles() -> list[dict]:
     return [
         {"id": path.stem, "name": read_style(path.read_text(encoding="utf-8"))["name"]}
-        for path in sorted(PRESETS.glob("*.md"))
+        for path in sorted(PRESETS.glob("*.md"), key=lambda p: p.stem)
     ]
 
 
@@ -103,7 +107,7 @@ def search_styles(query: str) -> list[dict]:
     """Match every normalized term against preset ID, name and Markdown."""
     terms = search_terms(query)
     results = []
-    for path in sorted(PRESETS.glob("*.md")):
+    for path in sorted(PRESETS.glob("*.md"), key=lambda p: p.stem):
         style = read_style(path.read_text(encoding="utf-8"))
         text = f"{path.stem}\n{style['name']}\n{style['markdown']}".casefold()
         if all(term in text for term in terms):
@@ -118,11 +122,12 @@ def get_style(style_id: str) -> dict:
         raise ValueError(f"Unknown style: {style_id}. Available: {', '.join(sorted(catalog))}")
     result = read_style((PRESETS / f"{style_id}.md").read_bytes().decode("utf-8"))
     result["id"] = style_id
-    result["provenance"] = (
-        "Reference-informed preset; effect values are authored trial values"
-        if style_id == "muhan-sangsa-reaction"
-        else "Legacy CutAI authored preset; not extracted from a reference video"
-    )
+    if style_id in {"shorts-punchy", "narrated-clean", "cinematic-calm"}:
+        result["provenance"] = "Montic built-in editStyle preset; authored starting parameters"
+    elif style_id == "muhan-sangsa-reaction":
+        result["provenance"] = "Reference-informed preset; effect values are authored trial values"
+    else:
+        result["provenance"] = "Legacy CutAI authored preset with structured profile; not extracted from a reference video"
     return result
 
 
@@ -130,6 +135,12 @@ def plan_style_effects(style: dict, start_frame: int, end_frame: int, fps: str) 
     if "effect_recipe" not in style:
         raise ValueError("This style has no structured effects. Read its editing guidance instead.")
     return {"style_id": style["id"], **plan_effects(style["effect_recipe"], start_frame, end_frame, fps)}
+
+
+def plan_style_effects_seconds(style: dict, start_sec: float, end_sec: float) -> dict:
+    if "effect_recipe" not in style:
+        raise ValueError("This style has no structured effects. Read its editing guidance instead.")
+    return {"style_id": style["id"], **plan_effects_seconds(style["effect_recipe"], start_sec, end_sec)}
 
 
 def main() -> None:
@@ -151,12 +162,14 @@ def main() -> None:
     get.add_argument("--markdown", action="store_true", help="Print the exact original Markdown")
     read = commands.add_parser("read")
     read.add_argument("file", type=Path)
-    plan = commands.add_parser("plan-effects", help="Plan effects for a selected frame range without editing")
+    plan = commands.add_parser("plan-effects", help="Plan effects for a selected frame or seconds range without editing")
     plan.add_argument("style_id")
     plan.add_argument("--saved", action="store_true", help="Look up the ID in the personal library")
-    plan.add_argument("--start-frame", type=int, required=True)
-    plan.add_argument("--end-frame", type=int, required=True, help="Exclusive end frame")
-    plan.add_argument("--fps", required=True)
+    plan.add_argument("--start-frame", type=int)
+    plan.add_argument("--end-frame", type=int, help="Exclusive end frame")
+    plan.add_argument("--fps")
+    plan.add_argument("--start-sec", type=float)
+    plan.add_argument("--end-sec", type=float, help="Exclusive end time in seconds")
     scene = commands.add_parser("plan-scenes", help="Select reaction cuts from reviewed annotations and propose effects")
     scene.add_argument("style_id")
     scene.add_argument("target", type=Path, help="Reviewed timeline annotations in JSON")
@@ -177,15 +190,25 @@ def main() -> None:
             result = read_style(read_document(args.file))
         elif args.command == "plan-effects":
             style = StyleLibrary().get(args.style_id) if args.saved else get_style(args.style_id)
-            result = plan_style_effects(style, args.start_frame, args.end_frame, args.fps)
+            has_frames = any(v is not None for v in (args.start_frame, args.end_frame, args.fps))
+            has_secs = any(v is not None for v in (args.start_sec, args.end_sec))
+            if has_secs and not has_frames and args.start_sec is not None and args.end_sec is not None:
+                result = plan_style_effects_seconds(style, args.start_sec, args.end_sec)
+            elif has_frames and not has_secs and None not in (args.start_frame, args.end_frame, args.fps):
+                result = plan_style_effects(style, args.start_frame, args.end_frame, args.fps)
+            else:
+                raise ValueError("Provide either --start-frame/--end-frame/--fps or --start-sec/--end-sec")
         elif args.command == "plan-scenes":
             style = StyleLibrary().get(args.style_id) if args.saved else get_style(args.style_id)
             with args.target.open("rb") as stream:
                 data = stream.read(2_000_001)
             if len(data) > 2_000_000:
                 raise ValueError("Scene annotations exceed 2 MB. Split them into smaller selections.")
-            result = plan_scenes(style, load_structured_json(data.decode("utf-8")),
-                                 args.pattern, allow_trial=args.allow_trial)
+            target = load_structured_json(data.decode("utf-8"))
+            if isinstance(target, dict) and target.get("unit") == "seconds":
+                result = plan_scenes_seconds(style, target, args.pattern, allow_trial=args.allow_trial)
+            else:
+                result = plan_scenes(style, target, args.pattern, allow_trial=args.allow_trial)
         elif args.command == "draft":
             result = run_reference_command(args)
         else:

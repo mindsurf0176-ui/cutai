@@ -31,3 +31,42 @@
 - **Enabled**: no
 - **Position**: bottom
 - **Size**: medium
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": false,
+    "cutInternalSilence": false,
+    "noiseDb": -38,
+    "minSilenceSec": 2.0
+  },
+  "transitions": {
+    "fadeInSec": 0.5,
+    "fadeOutSec": 0.5,
+    "defaultCut": "dissolve",
+    "dissolveSec": 1.0
+  },
+  "motion": {
+    "stillMotion": "auto",
+    "kenBurnsScale": [1, 1.06],
+    "kenBurnsPanPx": 14
+  },
+  "visual": {
+    "brightness": 0.9,
+    "contrast": 1.2,
+    "saturate": 0.8
+  },
+  "audio": {
+    "bgmVolume": 0.2
+  },
+  "captions": {
+    "enabled": false,
+    "preset": "cinematic-soft",
+    "position": "bottom"
+  }
+}
+```

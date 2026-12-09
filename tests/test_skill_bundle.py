@@ -19,12 +19,13 @@ from editstyle.catalog import read_style
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build-skill.py"
 SKILL_FILES = {
-    "SKILL.md", "references/editstyle.md", "references/editor-handoff.md",
+    "SKILL.md", "openfilm.json", "references/editstyle.md", "references/editor-handoff.md",
+    "references/montic.md", "references/profile.md",
     "assets/EDITSTYLE.template.md", "references/effects.md", "references/scenes.md",
 }
 PRESET_IDS = {
-    "cinematic", "cooking-show", "music-video", "muhan-sangsa-reaction", "podcast-clip",
-    "shorts-reels", "tech-review", "vlog-casual",
+    "cinematic", "cinematic-calm", "cooking-show", "music-video", "muhan-sangsa-reaction",
+    "narrated-clean", "podcast-clip", "shorts-punchy", "shorts-reels", "tech-review", "vlog-casual",
 }
 
 

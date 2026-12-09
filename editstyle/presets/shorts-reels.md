@@ -49,3 +49,56 @@
 - ✅ Subtitles are MANDATORY (80% of shorts are watched muted)
 - ✅ End with a loop point or strong CTA
 - ✅ Keep aspect ratio 9:16 aware (center-frame important content)
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": true,
+    "cutInternalSilence": true,
+    "noiseDb": -34,
+    "minSilenceSec": 0.3,
+    "padStartSec": 0.04,
+    "padEndSec": 0.08,
+    "internalGapSec": 0.04,
+    "tailBreathSec": 0.12
+  },
+  "transitions": {
+    "fadeInSec": 0.12,
+    "fadeOutSec": 0.12,
+    "defaultCut": "hard"
+  },
+  "motion": {
+    "stillMotion": "auto",
+    "kenBurnsScale": [1, 1.12],
+    "kenBurnsPanPx": 28
+  },
+  "visual": {
+    "aspectRatio": "9:16",
+    "framing": "fill",
+    "brightness": 1.08,
+    "contrast": 1.2,
+    "saturate": 1.25
+  },
+  "audio": {
+    "bgmVolume": 0.15,
+    "fadeInSec": 0.5,
+    "fadeOutSec": 0.5
+  },
+  "captions": {
+    "enabled": true,
+    "preset": "shorts-bold",
+    "position": "middle",
+    "linePercent": 78,
+    "maxCharsLandscape": 20,
+    "maxCharsPortrait": 14,
+    "fontSizePx": 48,
+    "fontWeight": 800,
+    "color": "#ffffff",
+    "background": "rgba(12, 12, 18, 0.78)"
+  }
+}
+```

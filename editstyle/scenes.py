@@ -2,14 +2,23 @@
 
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from bisect import bisect_left, bisect_right
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from itertools import accumulate
 from math import ceil
 
-from editstyle.effects import _object, _require, parse_rate, plan_effects, read_tagged_json
+from editstyle.effects import (
+    _object,
+    _require,
+    parse_rate,
+    plan_effects,
+    plan_effects_seconds,
+    read_tagged_json,
+)
 
 TRISTATE = ('yes', 'no', 'unknown')
 STRENGTH = {'strong': 2, 'subtle': 1, 'unknown': 0}
@@ -90,10 +99,10 @@ def _events(values, low: int, high: int, *, shots: bool) -> dict:
     return {event['id']: event for event in ordered}
 
 
-def _validate_target(target: dict):
+def _validate_target(target: dict, rate_override: Fraction | None = None):
     _object(target, 'version fps selection speechReviewed utterances shots judgments')
     _integer(target['version'], 1, 1)
-    rate = parse_rate(target['fps'])
+    rate = rate_override if rate_override is not None else parse_rate(target['fps'])
     low, high = _span(target['selection'], 0, MAX_FRAME)
     utterances = _events(target['utterances'], low, high, shots=False)
     shots = _events(target['shots'], low, high, shots=True)
@@ -130,8 +139,7 @@ def _validate_target(target: dict):
     return rate, utterances, shots, spans, judgments
 
 
-def _proposal(recipe: dict, shot: dict, item: dict, fps: str, rate: Fraction) -> dict:
-    result = plan_effects(recipe, *shot['frames'], fps, scene_timing=True)
+def _apply_checks(result: dict, item: dict, rate: Fraction, *, is_seconds: bool) -> dict:
     operations = []
     for op in result['operations']:
         kind = op['kind']
@@ -151,7 +159,11 @@ def _proposal(recipe: dict, shot: dict, item: dict, fps: str, rate: Fraction) ->
             # Conservative: NFC code points, excluding spaces. Multi-code-point clusters
             # can count as more than one and therefore get extra reading time.
             count = sum(not char.isspace() for char in unicodedata.normalize('NFC', text))
-            available = (op['endFrameExclusive'] - op['startFrame']) / rate
+            available = (
+                Fraction(round((op['endSec'] - op['startSec']) * 1000), 1000)
+                if is_seconds
+                else (op['endFrameExclusive'] - op['startFrame']) / rate
+            )
             if available < max(Fraction(4, 5), Fraction(count, 12)):
                 operations.append({'kind': kind, 'status': 'skipped', 'reason': 'caption-too-short'})
             else:
@@ -161,13 +173,30 @@ def _proposal(recipe: dict, shot: dict, item: dict, fps: str, rate: Fraction) ->
     return {**result, 'operations': operations}
 
 
-def plan_scenes(style: dict, target: dict, pattern_id: str, *, allow_trial: bool = False) -> dict:
+def _proposal(recipe: dict, shot: dict, item: dict, fps: str, rate: Fraction) -> dict:
+    return _apply_checks(plan_effects(recipe, *shot['frames'], fps, scene_timing=True), item, rate, is_seconds=False)
+
+
+def _proposal_seconds(recipe: dict, shot: dict, item: dict, _fps: str, rate: Fraction) -> dict:
+    shot_ms = shot['frames']
+    return _apply_checks(plan_effects_seconds(recipe, shot_ms[0] / 1000, shot_ms[1] / 1000), item, rate, is_seconds=True)
+
+
+def _plan_scenes_core(
+    style: dict,
+    target: dict,
+    pattern_id: str,
+    *,
+    allow_trial: bool = False,
+    rate_override: Fraction | None = None,
+    proposal_fn=_proposal,
+) -> dict:
     recipe = style.get('scene_recipe')
     _require(recipe is not None, 'This style has no structured scene patterns')
     pattern = next((one for one in recipe['patterns'] if one['id'] == pattern_id), None)
     _require(pattern is not None, 'Choose a scene pattern ID from the style')
     _require(pattern['maturity'] != 'candidate' or allow_trial is True, 'Explicitly allow trial use for a candidate pattern')
-    rate, utterances, shots, spans, judgments = _validate_target(target)
+    rate, utterances, shots, spans, judgments = _validate_target(target, rate_override=rate_override)
     shot_starts = [shot['frames'][0] for shot in shots.values()]
     shot_ids = list(shots)
     picture_spans: list[tuple[int, int]] = []
@@ -263,7 +292,84 @@ def plan_scenes(style: dict, target: dict, pattern_id: str, *, allow_trial: bool
             if shot['locked']:
                 best['effects'] = {'status': 'skipped', 'reason': 'locked-shot', 'operations': []}
             else:
-                best['effects'] = _proposal(style['effect_recipe'], shot, judgments[(group['replyId'], best['shotId'])], target['fps'], rate)
+                best['effects'] = proposal_fn(style['effect_recipe'], shot, judgments[(group['replyId'], best['shotId'])], target['fps'], rate)
     return {'status': 'proposal', 'style_id': style['id'], 'styleId': recipe['styleId'],
             'revision': recipe['revision'], 'pattern': pattern, 'fps': str(rate),
             'selection': target['selection'], 'groups': groups}
+
+
+def plan_scenes(style: dict, target: dict, pattern_id: str, *, allow_trial: bool = False) -> dict:
+    return _plan_scenes_core(style, target, pattern_id, allow_trial=allow_trial)
+
+
+def _sec_to_ms(value, low_ms: int, high_ms: int) -> int:
+    _require(type(value) in (int, float) and math.isfinite(value), 'Expected a finite timestamp in seconds')
+    ms = int((Decimal(str(value)) * 1000).to_integral_value(rounding=ROUND_HALF_UP))
+    _integer(ms, low_ms, high_ms)
+    return ms
+
+
+def _span_sec(value, low_ms: int, high_ms: int) -> list[int]:
+    _require(isinstance(value, list) and len(value) == 2, 'Use [start, end) second ranges')
+    start = _sec_to_ms(value[0], low_ms, high_ms - 1)
+    end = _sec_to_ms(value[1], start + 1, high_ms)
+    return [start, end]
+
+
+def plan_scenes_seconds(style: dict, target: dict, pattern_id: str, *, allow_trial: bool = False) -> dict:
+    """Select one reaction cut per reply from seconds-based annotations (e.g. Montic)."""
+    _object(target, 'version unit selection speechReviewed utterances shots judgments')
+    _integer(target['version'], 1, 1)
+    _require(target['unit'] == 'seconds', 'Use unit="seconds" for seconds-based scene planning')
+    sel_ms = _span_sec(target['selection'], 0, 86_400_000)
+    _array(target['speechReviewed'], 2000)
+    speech_ms = [_span_sec(span, sel_ms[0], sel_ms[1]) for span in target['speechReviewed']]
+    _array(target['utterances'], 2000)
+    utterances = []
+    for event in target['utterances']:
+        _object(event, 'id seconds unexpected')
+        utterances.append({
+            'id': event['id'],
+            'frames': _span_sec(event['seconds'], sel_ms[0], sel_ms[1]),
+            'unexpected': event['unexpected'],
+        })
+    _array(target['shots'], 2000)
+    shots = []
+    for event in target['shots']:
+        _object(event, 'id seconds locked')
+        shots.append({
+            'id': event['id'],
+            'frames': _span_sec(event['seconds'], sel_ms[0], sel_ms[1]),
+            'locked': event['locked'],
+        })
+    ms_target = {
+        'version': 1,
+        'fps': '1000',
+        'selection': sel_ms,
+        'speechReviewed': speech_ms,
+        'utterances': utterances,
+        'shots': shots,
+        'judgments': target['judgments'],
+    }
+    planned = _plan_scenes_core(
+        style,
+        ms_target,
+        pattern_id,
+        allow_trial=allow_trial,
+        rate_override=Fraction(1000),
+        proposal_fn=_proposal_seconds,
+    )
+    for group in planned['groups']:
+        for record in group['candidates']:
+            anchor = record.pop('anchorFrame')
+            record['anchorSec'] = round(anchor / 1000, 3)
+    return {
+        'status': planned['status'],
+        'style_id': planned['style_id'],
+        'styleId': planned['styleId'],
+        'revision': planned['revision'],
+        'pattern': planned['pattern'],
+        'unit': 'seconds',
+        'selection': [round(sel_ms[0] / 1000, 3), round(sel_ms[1] / 1000, 3)],
+        'groups': planned['groups'],
+    }

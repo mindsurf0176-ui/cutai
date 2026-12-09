@@ -14,14 +14,20 @@ from editstyle.catalog import read_style  # noqa: E402
 
 SKILL_FILES = {
     "SKILL.md",
+    "openfilm.json",
     "references/editstyle.md",
-    "references/editor-handoff.md", "references/scenes.md",
-    "assets/EDITSTYLE.template.md", "references/effects.md",
+    "references/editor-handoff.md",
+    "references/montic.md",
+    "references/profile.md",
+    "references/scenes.md",
+    "assets/EDITSTYLE.template.md",
+    "references/effects.md",
 }
 OPTIONAL_SKILL_FILES = {"agents/openai.yaml"}
 PRESET_FILES = {
-    "cinematic.md", "cooking-show.md", "music-video.md", "muhan-sangsa-reaction.md", "podcast-clip.md",
-    "shorts-reels.md", "tech-review.md", "vlog-casual.md",
+    "cinematic.md", "cinematic-calm.md", "cooking-show.md", "music-video.md",
+    "muhan-sangsa-reaction.md", "narrated-clean.md", "podcast-clip.md",
+    "shorts-punchy.md", "shorts-reels.md", "tech-review.md", "vlog-casual.md",
 }
 ALLOWED_SUFFIXES = {".md", ".yaml", ".json"}
 

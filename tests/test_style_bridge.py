@@ -22,19 +22,25 @@ except ImportError:
 
 
 class StyleBridgeTests(unittest.TestCase):
-    def test_catalog_preserves_all_seven_original_documents(self):
+    def test_catalog_preserves_all_preset_documents(self):
         styles = list_styles()
-        self.assertEqual(len(styles), 8)
+        self.assertEqual(len(styles), 11)
         for item in styles:
             result = get_style(item["id"])
             original = Path("editstyle/presets", item["id"] + ".md")
             self.assertEqual(result["markdown"], original.read_text(encoding="utf-8"))
+            self.assertEqual(result["profile"]["version"], 1)
             if item["id"] == "muhan-sangsa-reaction":
                 self.assertEqual(result["effect_recipe"]["version"], 1)
                 continue
-            expected = 5 if item["id"] in {"cinematic", "vlog-casual"} else 7
-            self.assertEqual(len(result["sections"]), expected)
-            if expected == 7:
+            if item["id"] in {"cinematic", "vlog-casual"}:
+                expected = 6
+            elif item["id"] in {"shorts-punchy", "narrated-clean", "cinematic-calm"}:
+                expected = 7
+            else:
+                expected = 8
+            self.assertEqual(len(result["sections"]), expected, item["id"])
+            if expected >= 7:
                 self.assertTrue(any(s["heading"] == "Rules" for s in result["sections"]))
 
     def test_omissions_do_not_become_numeric_defaults(self):
@@ -178,7 +184,8 @@ class StyleMCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual({t.name for t in tools}, {
                 "editstyle_list_styles", "editstyle_get_style", "editstyle_read_style",
                 "editstyle_search_styles", "editstyle_list_saved_styles", "editstyle_get_saved_style",
-                "editstyle_plan_effects", "editstyle_plan_scenes",
+                "editstyle_plan_effects", "editstyle_plan_effects_seconds",
+                "editstyle_plan_scenes", "editstyle_plan_scenes_seconds",
             })
             self.assertTrue(all(t.annotations.readOnlyHint for t in tools))
             self.assertTrue(all(t.annotations.destructiveHint is False for t in tools))

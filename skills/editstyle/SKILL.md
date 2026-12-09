@@ -42,7 +42,8 @@ chosen preset. The source skill folder works without that folder. Do not fetch
 or install anything just to obtain a preset.
 
 Read [references/editstyle.md](references/editstyle.md) when creating or changing
-a profile. [assets/EDITSTYLE.template.md](assets/EDITSTYLE.template.md) is an
+a profile, and [references/profile.md](references/profile.md) when authoring a
+structured `editstyle-profile` block. [assets/EDITSTYLE.template.md](assets/EDITSTYLE.template.md) is an
 unmeasured starting document, not evidence about the user's footage. Save to the
 user's chosen location; preserve an existing profile unless replacement was asked
 for. Keep source observations, inference, user choices, and unknowns distinct.
@@ -74,24 +75,29 @@ platform limits and unsupported audience statistics; do not repeat those as fact
 
 ## Use structured effects
 
-For requests like “무한상사풍”, search for `무한상사` (or use built-in ID
-`muhan-sangsa-reaction`). Fetch the style and read `effect_recipe`, or read its
-`editstyle-effects` block from the bundled Markdown when no MCP is available.
-See [the effect contract](references/effects.md) for units and limitations.
+For requests like `무한상사풍`, search for `무한상사` (or use built-in ID
+`muhan-sangsa-reaction`). Fetch the style and read `effect_recipe` (or `profile`
+for timeline defaults), or read the `editstyle-effects` and `editstyle-profile`
+blocks from the bundled Markdown when no MCP is available.
+See [the effect contract](references/effects.md) and [the profile contract](references/profile.md) for units and limitations.
 
-Read the real timeline first. Use the user's selected reaction shot and actual
-FPS, then call `editstyle_plan_effects` or `editstyle plan-effects`. Missing
-selection or FPS means ask or show a parameter-only proposal; never borrow the
-reference's timecodes. A caption's `exampleText` is a sample, not the actual
-caption. Distinguish authored trial values from estimates and user settings.
+Read the real timeline first. For frame-based NLEs, use the selected reaction
+shot and actual FPS with `editstyle_plan_effects` or `editstyle plan-effects`.
+For seconds-based timelines such as Montic / OpenFilm (`film.html`), read
+[references/montic.md](references/montic.md) and use `editstyle_plan_effects_seconds`
+(`--start-sec` / `--end-sec`) or `editstyle_plan_scenes_seconds` (`unit: "seconds"`).
+Missing selection or timing means ask or show a parameter-only proposal; never
+borrow the reference's timecodes. A caption's `exampleText` is a sample, not the
+actual caption. Distinguish authored trial values from estimates and user settings.
 
 If the user wants the style to choose the reaction shot, use `editstyle_plan_scenes`
-or `editstyle plan-scenes` with the [reviewed annotation contract](references/scenes.md).
+(or `editstyle_plan_scenes_seconds` for seconds timelines) with the
+[reviewed annotation contract](references/scenes.md).
 Do not invent timing, mark an unreviewed speech gap as silent, or approve caption
-text on the user’s behalf. Trial patterns require explicit opt-in.
+text on the user's behalf. Trial patterns require explicit opt-in.
 
-For OpenFilm, hand off only supported effects to its connected editor tools.
-Verify the selected project, preserve the original, then read back the result.
+For Montic / OpenFilm, preserve locked tracks, prefer a derived timeline copy,
+hand off only supported effects to its connected tools, then read back the result.
 If you cannot do that, return the proposal and say what remains unapplied.
 
 ## Adapt and verify

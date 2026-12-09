@@ -89,7 +89,7 @@ class StyleLibrary:
     def list(self, query: str | None = None) -> list[dict]:
         terms = search_terms(query) if query is not None else []
         results = []
-        for path in sorted(self.root.glob("*.md")):
+        for path in sorted(self.root.glob("*.md"), key=lambda p: p.stem):
             if not STYLE_ID.fullmatch(path.stem) or len(path.stem) > 64 or path.stem in WINDOWS_RESERVED:
                 continue
             if not stat.S_ISREG(path.lstat().st_mode):

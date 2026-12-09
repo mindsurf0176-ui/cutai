@@ -38,6 +38,46 @@
 - **Cold open**: yes — hero shot of product + one key opinion
 - **Intro**: brief (3-5s), product name + category
 - **Segments**: design → performance → camera → battery → verdict
+
+## Profile
+
+```editstyle-profile
+{
+  "version": 1,
+  "parameterOrigin": "authored-trial-values",
+  "pacing": {
+    "trimSilence": true,
+    "cutInternalSilence": true,
+    "noiseDb": -38,
+    "minSilenceSec": 0.5,
+    "padStartSec": 0.06,
+    "padEndSec": 0.12,
+    "internalGapSec": 0.06,
+    "tailBreathSec": 0.2
+  },
+  "transitions": {
+    "fadeInSec": 0.2,
+    "fadeOutSec": 0.2,
+    "defaultCut": "hard",
+    "dissolveSec": 0.2
+  },
+  "visual": {
+    "brightness": 1.02,
+    "contrast": 1.05,
+    "saturate": 1.0
+  },
+  "audio": {
+    "bgmVolume": 0.08,
+    "fadeInSec": 1.0,
+    "fadeOutSec": 1.0
+  },
+  "captions": {
+    "enabled": true,
+    "preset": "clean-bottom",
+    "position": "bottom"
+  }
+}
+```
 - **Outro**: recommendation summary, no lengthy subscribe CTA
 
 ## Rules

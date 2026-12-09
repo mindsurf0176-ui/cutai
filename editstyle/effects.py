@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import math
 import re
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\n]*)$")
@@ -20,7 +21,7 @@ def _object(value, keys: str) -> None:
 
 
 def _number(value, minimum: float, maximum: float) -> None:
-    _require(type(value) in (float, int) and minimum <= value <= maximum,
+    _require(type(value) in (float, int) and math.isfinite(value) and minimum <= value <= maximum,
              f"Expected a number between {minimum} and {maximum}")
 
 
@@ -44,7 +45,7 @@ def load_structured_json(text: str):
 def _validate(recipe: dict) -> None:
     _object(recipe, "version trigger parameterOrigin effects")
     _require(type(recipe['version']) is int and recipe['version'] == 1, "Unsupported effects version")
-    _require(recipe['trigger'] == 'user-selected-reaction-cut', "Unsupported trigger")
+    _require(recipe['trigger'] in ('user-selected-reaction-cut', 'selected-clip'), "Unsupported trigger")
     _require(recipe['parameterOrigin'] in ('authored-trial-values', 'estimated-from-reference', 'user-specified'),
              "Unsupported parameter origin")
     effects = recipe['effects']
@@ -54,7 +55,7 @@ def _validate(recipe: dict) -> None:
         if effect.get('kind') == 'scale':
             _object(effect, 'kind anchor keyframes holdUntil')
             _require(effect['anchor'] in ('subject-face', 'frame-center'), "Unsupported scale anchor")
-            _require(effect['holdUntil'] == 'end-of-reaction-shot', "Unsupported keyframe hold")
+            _require(effect['holdUntil'] in ('end-of-reaction-shot', 'end-of-clip'), "Unsupported keyframe hold")
             frames = effect['keyframes']
             _require(isinstance(frames, list) and 2 <= len(frames) <= 16, "Provide 2–16 keyframes")
             previous = -1
@@ -69,7 +70,7 @@ def _validate(recipe: dict) -> None:
             _object(effect, 'kind offsetSec durationSec position exampleText')
             _number(effect['offsetSec'], 0, 30)
             _number(effect['durationSec'], 0.01, 30)
-            _require(effect['position'] == 'lower-center', "Unsupported text position")
+            _require(effect['position'] in ('lower-center', 'center', 'upper-center'), "Unsupported text position")
             text = effect['exampleText']
             _require(isinstance(text, str) and 1 <= len(text.strip()) <= 120 and text.isprintable(),
                      "Example text must be 1–120 printable characters")
@@ -165,3 +166,87 @@ def plan_effects(recipe: dict, start_frame: int, end_frame: int, fps: str, *, sc
     return {'status': 'proposal', 'parameterOrigin': recipe['parameterOrigin'],
             'target': {'startFrame': start_frame, 'endFrameExclusive': end_frame, 'fps': str(rate)},
             'operations': operations}
+
+
+def _ms_decimal(value) -> Decimal:
+    return Decimal(str(value)).quantize(Decimal('0.001'), rounding=ROUND_HALF_UP)
+
+
+def plan_effects_seconds(recipe: dict, start_sec: float, end_sec: float) -> dict:
+    """Plan effects in seconds (millisecond precision) for FPS-independent timelines like Montic."""
+    _validate(recipe)
+    _require(
+        type(start_sec) in (int, float) and math.isfinite(start_sec)
+        and type(end_sec) in (int, float) and math.isfinite(end_sec),
+        'Choose finite start and end times in seconds',
+    )
+    start_d = _ms_decimal(start_sec)
+    end_d = _ms_decimal(end_sec)
+    _require(
+        Decimal('0') <= start_d < end_d <= Decimal('86400'),
+        'Choose a non-empty time range in seconds (0 <= start < end <= 86400)',
+    )
+    clip_len_d = end_d - start_d
+    operations = []
+    for effect in recipe['effects']:
+        if effect['kind'] == 'scale':
+            offset_ds = [_ms_decimal(k['offsetSec']) for k in effect['keyframes']]
+            frames = [
+                {
+                    'offsetSec': float(offset_d),
+                    'atSec': float(start_d + offset_d),
+                    'scaleRelativeToBase': k['scaleRelativeToBase'],
+                }
+                for k, offset_d in zip(effect['keyframes'], offset_ds, strict=False)
+            ]
+            if offset_ds[-1] >= clip_len_d or len(offset_ds) != len(set(offset_ds)):
+                operations.append({
+                    'kind': 'scale',
+                    'status': 'skipped',
+                    'reason': 'Keyframes do not fit the selected range.',
+                })
+            else:
+                operations.append({
+                    'kind': 'scale',
+                    'status': 'proposed',
+                    'anchor': effect['anchor'],
+                    'keyframes': frames,
+                    'holdUntilSec': float(end_d),
+                    'monticMotion': {
+                        'scale': [
+                            {'t': k['offsetSec'], 'v': k['scaleRelativeToBase'], 'ease': 'linear'}
+                            for k in frames
+                        ],
+                    },
+                })
+        else:
+            offset_d = _ms_decimal(effect['offsetSec'])
+            dur_d = _ms_decimal(effect['durationSec'])
+            start_text_d = start_d + offset_d
+            intended_end_d = start_text_d + dur_d
+            end_text_d = min(end_d, intended_end_d)
+            if start_text_d >= end_text_d:
+                operations.append({
+                    'kind': 'text-overlay',
+                    'status': 'skipped',
+                    'reason': 'No caption duration fits in the selected range.',
+                })
+            else:
+                operations.append({
+                    'kind': 'text-overlay',
+                    'status': 'proposed',
+                    'startSec': float(start_text_d),
+                    'endSec': float(end_text_d),
+                    'durationSec': float(end_text_d - start_text_d),
+                    'position': effect['position'],
+                    'exampleText': effect['exampleText'],
+                    'requiresProjectText': True,
+                    'clippedToRange': intended_end_d > end_d,
+                })
+    return {
+        'status': 'proposal',
+        'unit': 'seconds',
+        'parameterOrigin': recipe['parameterOrigin'],
+        'target': {'startSec': float(start_d), 'endSec': float(end_d), 'durationSec': float(clip_len_d)},
+        'operations': operations,
+    }

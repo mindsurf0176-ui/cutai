@@ -5,9 +5,16 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from editstyle.catalog import get_style, list_styles, plan_style_effects, read_style, search_styles
+from editstyle.catalog import (
+    get_style,
+    list_styles,
+    plan_style_effects,
+    plan_style_effects_seconds,
+    read_style,
+    search_styles,
+)
 from editstyle.library import StyleLibrary
-from editstyle.scenes import plan_scenes
+from editstyle.scenes import plan_scenes, plan_scenes_seconds
 
 mcp = FastMCP(
     "editstyle",
@@ -81,6 +88,19 @@ def editstyle_plan_effects(
     return plan_style_effects(style, start_frame, end_frame, fps)
 
 
+@mcp.tool(annotations=read_only)
+def editstyle_plan_effects_seconds(
+    style_id: str, start_sec: float, end_sec: float, saved: bool = False,
+) -> dict:
+    """Propose effects in seconds for FPS-independent timelines such as Montic / OpenFilm.
+
+    End time is exclusive. A proposal is not an edit. Use saved=true only for
+    styles found in the user's library.
+    """
+    style = StyleLibrary().get(style_id) if saved else get_style(style_id)
+    return plan_style_effects_seconds(style, start_sec, end_sec)
+
+
 @mcp.tool(annotations=read_only, structured_output=True)
 def editstyle_plan_scenes(
     style_id: str, target: dict, pattern_id: str, allow_trial: bool = False, saved: bool = False,
@@ -98,6 +118,20 @@ def editstyle_plan_scenes(
     """
     style = StyleLibrary().get(style_id) if saved else get_style(style_id)
     return plan_scenes(style, target, pattern_id, allow_trial=allow_trial)
+
+
+@mcp.tool(annotations=read_only, structured_output=True)
+def editstyle_plan_scenes_seconds(
+    style_id: str, target: dict, pattern_id: str, allow_trial: bool = False, saved: bool = False,
+) -> dict[str, Any]:
+    """Select one reaction cut per reply from seconds-based annotations (e.g. Montic / OpenFilm).
+
+    target v1 seconds: version=1, unit="seconds", selection [startSec,endSec),
+    speechReviewed [[startSec,endSec]], utterances [{id, seconds, unexpected}],
+    shots [{id, seconds, locked}], judgments (same fields as editstyle_plan_scenes).
+    """
+    style = StyleLibrary().get(style_id) if saved else get_style(style_id)
+    return plan_scenes_seconds(style, target, pattern_id, allow_trial=allow_trial)
 
 
 def main() -> None:
