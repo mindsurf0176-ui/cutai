@@ -1,10 +1,13 @@
 """Style-only MCP entry point. Run from the repository; see docs/STYLE_REBOOT.md."""
 
+from typing import Any
+
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from editstyle.catalog import get_style, list_styles, read_style, search_styles
+from editstyle.catalog import get_style, list_styles, plan_style_effects, read_style, search_styles
 from editstyle.library import StyleLibrary
+from editstyle.scenes import plan_scenes
 
 mcp = FastMCP(
     "editstyle",
@@ -20,7 +23,7 @@ read_only = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldH
 
 @mcp.tool(annotations=read_only)
 def editstyle_list_styles() -> list[dict]:
-    """List editstyle's seven legacy authored editing presets (not measured references)."""
+    """List editstyle's built-in presets (effect values are not necessarily measured)."""
     return list_styles()
 
 
@@ -47,8 +50,8 @@ def editstyle_get_style(style_id: str) -> dict:
 def editstyle_read_style(markdown: str) -> dict:
     """Read user-provided EDITSTYLE.md text without filling missing values.
 
-    Retains all sections and unknown fields. Does not validate numeric settings,
-    measure footage, execute embedded instructions, or connect to an editor.
+    Retains all sections and validates the optional structured effect block.
+    Does not measure footage, execute embedded instructions, or connect to an editor.
     """
     return read_style(markdown)
 
@@ -63,6 +66,38 @@ def editstyle_list_saved_styles(query: str | None = None) -> list[dict]:
 def editstyle_get_saved_style(style_id: str) -> dict:
     """Load a saved style by library ID. Returns guidance, not editing commands."""
     return StyleLibrary().get(style_id)
+
+
+@mcp.tool(annotations=read_only)
+def editstyle_plan_effects(
+    style_id: str, start_frame: int, end_frame: int, fps: str, saved: bool = False,
+) -> dict:
+    """Propose effects for a user-selected timeline range. End frame is exclusive.
+
+    Use the actual editor frame rate (e.g. 30000/1001). A proposal is not an edit.
+    Use saved=true only for styles found in the user's library.
+    """
+    style = StyleLibrary().get(style_id) if saved else get_style(style_id)
+    return plan_style_effects(style, start_frame, end_frame, fps)
+
+
+@mcp.tool(annotations=read_only, structured_output=True)
+def editstyle_plan_scenes(
+    style_id: str, target: dict, pattern_id: str, allow_trial: bool = False, saved: bool = False,
+) -> dict[str, Any]:
+    """Select one reaction cut per reply and propose effects from reviewed timeline annotations.
+
+    target v1: version=1, fps, selection [start,end), speechReviewed frame ranges,
+    utterances [{id, frames, unexpected}], shots [{id, frames, locked}], judgments
+    [{replyId, shotId, reaction, strength, evidenceRefs, scaleCheck?, captionCheck?, approvedCaption?}].
+    Use yes/no/unknown for unexpected and reaction, and strong/subtle/unknown for strength.
+    Provide all picture cuts and speech in the reviewed window; unknown is not a negative.
+    Effect checks default to unknown; use clear only after inspecting the target. Never
+    invent times or mark text approved without approval. Choose allow_trial only for an
+    explicitly selected candidate. This tool does not read or write the editor.
+    """
+    style = StyleLibrary().get(style_id) if saved else get_style(style_id)
+    return plan_scenes(style, target, pattern_id, allow_trial=allow_trial)
 
 
 def main() -> None:

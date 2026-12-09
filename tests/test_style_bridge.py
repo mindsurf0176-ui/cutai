@@ -24,11 +24,14 @@ except ImportError:
 class StyleBridgeTests(unittest.TestCase):
     def test_catalog_preserves_all_seven_original_documents(self):
         styles = list_styles()
-        self.assertEqual(len(styles), 7)
+        self.assertEqual(len(styles), 8)
         for item in styles:
             result = get_style(item["id"])
             original = Path("editstyle/presets", item["id"] + ".md")
             self.assertEqual(result["markdown"], original.read_text(encoding="utf-8"))
+            if item["id"] == "muhan-sangsa-reaction":
+                self.assertEqual(result["effect_recipe"]["version"], 1)
+                continue
             expected = 5 if item["id"] in {"cinematic", "vlog-casual"} else 7
             self.assertEqual(len(result["sections"]), expected)
             if expected == 7:
@@ -175,6 +178,7 @@ class StyleMCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual({t.name for t in tools}, {
                 "editstyle_list_styles", "editstyle_get_style", "editstyle_read_style",
                 "editstyle_search_styles", "editstyle_list_saved_styles", "editstyle_get_saved_style",
+                "editstyle_plan_effects", "editstyle_plan_scenes",
             })
             self.assertTrue(all(t.annotations.readOnlyHint for t in tools))
             self.assertTrue(all(t.annotations.destructiveHint is False for t in tools))
@@ -189,6 +193,23 @@ class StyleMCPTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(json.loads(loaded.content[0].text)["markdown"], saved_text)
             invalid_saved = await client.call_tool("editstyle_get_saved_style", {"style_id": "../README"})
             self.assertTrue(invalid_saved.isError)
+            matches = await client.call_tool("editstyle_search_styles", {"query": "무한도전 리액션"})
+            match = matches.structuredContent["result"][0]
+            self.assertEqual(match["id"], "muhan-sangsa-reaction")
+            recipe = await client.call_tool("editstyle_get_style", {"style_id": match["id"]})
+            self.assertEqual(json.loads(recipe.content[0].text)["effect_recipe"]["version"], 1)
+            planned = await client.call_tool("editstyle_plan_effects", {
+                "style_id": match["id"], "start_frame": 100, "end_frame": 140, "fps": "30000/1001",
+            })
+            self.assertFalse(planned.isError)
+            self.assertEqual(json.loads(planned.content[0].text)["operations"][0]["keyframes"][1]["frame"], 105)
+            target = json.loads((ROOT / "examples/muhan-sangsa-scene-target.json").read_text(encoding="utf-8"))
+            scene = await client.call_tool("editstyle_plan_scenes", {
+                "style_id": match["id"], "target": target,
+                "pattern_id": "reply-pause-reaction", "allow_trial": True,
+            })
+            self.assertFalse(scene.isError)
+            self.assertEqual(scene.structuredContent["groups"][0]["selectedShotId"], "reaction-b")
             catalog = await client.call_tool("editstyle_list_styles", {})
             self.assertFalse(catalog.isError)
             search = await client.call_tool("editstyle_search_styles", {"query": "SIZZLE overhead"})

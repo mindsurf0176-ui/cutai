@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "fps": "30000/1001",
+  "selection": [60, 170],
+  "speechReviewed": [[60, 170]],
+  "utterances": [
+    {"id": "reply", "frames": [80, 94], "unexpected": "yes"},
+    {"id": "next-line", "frames": [145, 160], "unexpected": "no"}
+  ],
+  "shots": [
+    {"id": "speaker", "frames": [60, 100], "locked": false},
+    {"id": "reaction-a", "frames": [100, 110], "locked": false},
+    {"id": "reaction-b", "frames": [110, 150], "locked": false},
+    {"id": "next-shot", "frames": [150, 170], "locked": false}
+  ],
+  "judgments": [
+    {"replyId": "reply", "shotId": "reaction-a", "reaction": "yes", "strength": "subtle", "evidenceRefs": ["mock-glance"]},
+    {"replyId": "reply", "shotId": "reaction-b", "reaction": "yes", "strength": "strong", "evidenceRefs": ["mock-hand-stops"], "scaleCheck": "clear", "captionCheck": "clear", "approvedCaption": "계획표만 홀로 완성"}
+  ]
+}

@@ -54,6 +54,10 @@ brief for editors without a connector. Do not install the CLI just to save a fil
 For a reference video, inspect what the available media tools can actually expose:
 shot boundaries, sampled frames, transcript and audio. Cite timestamps for observed
 patterns. Still frames alone do not establish pacing, transitions or music timing.
+If the CLI and FFmpeg are already available, `editstyle draft` can record local
+scene-change candidates for review. The command does not verify cuts or supply
+editing preferences. Keep candidate counts and intervals in Evidence until the
+user decides which rhythm rules to reuse. Do not silently save the draft to the library.
 If the video cannot be inspected, explain that limitation and use a supplied brief
 or observations; never label a guessed profile as extracted.
 
@@ -67,6 +71,28 @@ timestamps. Without source timings, give relative guidance rather than fabricate
 timecodes. Prioritize the user's request and content meaning over preset targets.
 Resolve contradictory preset rules explicitly. Legacy presets may contain dated
 platform limits and unsupported audience statistics; do not repeat those as facts.
+
+## Use structured effects
+
+For requests like “무한상사풍”, search for `무한상사` (or use built-in ID
+`muhan-sangsa-reaction`). Fetch the style and read `effect_recipe`, or read its
+`editstyle-effects` block from the bundled Markdown when no MCP is available.
+See [the effect contract](references/effects.md) for units and limitations.
+
+Read the real timeline first. Use the user's selected reaction shot and actual
+FPS, then call `editstyle_plan_effects` or `editstyle plan-effects`. Missing
+selection or FPS means ask or show a parameter-only proposal; never borrow the
+reference's timecodes. A caption's `exampleText` is a sample, not the actual
+caption. Distinguish authored trial values from estimates and user settings.
+
+If the user wants the style to choose the reaction shot, use `editstyle_plan_scenes`
+or `editstyle plan-scenes` with the [reviewed annotation contract](references/scenes.md).
+Do not invent timing, mark an unreviewed speech gap as silent, or approve caption
+text on the user’s behalf. Trial patterns require explicit opt-in.
+
+For OpenFilm, hand off only supported effects to its connected editor tools.
+Verify the selected project, preserve the original, then read back the result.
+If you cannot do that, return the proposal and say what remains unapplied.
 
 ## Adapt and verify
 

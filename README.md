@@ -50,6 +50,50 @@ editstyle library export calm-interview -o shared-editstyle.md
 `EDITSTYLE_HOME`에 경로를 지정하세요. 파일을 가져올 때 줄바꿈과 알 수 없는 섹션까지
 그대로 남겨요. 같은 ID는 `--replace`를 명시한 경우에만 바뀌어요.
 
+## 레퍼런스 영상으로 초안 만들기
+
+직접 만든 영상이나 사용할 수 있는 로컬 영상에서 편집 리듬을 검토할 초안을 만들어요.
+이 명령에만 FFmpeg가 필요해요. macOS에서는 `brew install ffmpeg`로 설치할 수 있어요.
+
+```bash
+editstyle draft reference.mp4 --name "레퍼런스 인터뷰" -o reference-style.md
+# 후보 타임스탬프를 영상에서 확인하고 Rhythm에 재사용할 규칙을 적은 뒤 저장
+editstyle library add reference-style.md --id reference-interview
+```
+
+처음 최대 120초를 분석해 장면 변화 후보와 시점을 기록해요. 빠른 움직임이나 플래시도
+후보에 포함될 수 있고 실제 컷을 놓칠 수도 있어요. 자막, 색보정, 음악, 전환 방식은
+추정하지 않아요. 영상과 로컬 경로는 결과 파일에 들어가지 않고, 영상도 업로드하지 않아요.
+초안은 보관함에 자동 저장되지 않아요.
+
+## LLM으로 무한상사 스타일 쓰기
+
+스킬과 조회용 MCP를 연결한 에이전트에게 이렇게 요청해 보세요.
+
+> 무한상사 스타일을 찾아서 OpenFilm에서 내가 선택한 리액션 숏의 줌과 상황 자막 계획을 만들어줘. 아직 적용하지 마.
+
+에이전트는 `editstyle_search_styles` → `editstyle_get_style` →
+`editstyle_plan_effects` 순서로 스타일과 프레임 값을 가져올 수 있어요.
+선택한 구간과 실제 FPS가 필요하며, 아래 CLI 예제의 번호는 설명용이에요.
+
+```bash
+editstyle search "무한상사 리액션"
+editstyle get muhan-sangsa-reaction
+editstyle plan-effects muhan-sangsa-reaction --start-frame 100 --end-frame 140 --fps 30000/1001
+
+# 또는 검토된 발화·컷 정보로 리액션 컷 선택 (가상 예제)
+editstyle plan-scenes muhan-sangsa-reaction examples/muhan-sangsa-scene-target.json \
+  --pattern reply-pause-reaction --allow-trial
+```
+
+검토된 발화와 컷 정보가 있다면 `plan-scenes`나 MCP의 `editstyle_plan_scenes`로
+강조할 컷을 고를 수 있어요. [장면 계획 규격](skills/editstyle/references/scenes.md)을
+참고하세요. 예제의 시간과 효과 값은 방송 실측값이 아니에요.
+
+계획은 OpenFilm에 자동으로 쓰이지 않아요. 실제 적용은 연결된 편집 도구가
+해당 효과를 지원하고, 사용자가 적용을 요청한 경우에 별도로 진행해요.
+[효과 파일 규격](skills/editstyle/references/effects.md)에서 형식과 단위를 확인하세요.
+
 ## 스킬로 시작하기
 
 `skills/editstyle/` 전체 폴더를 호스트의 스킬 폴더에 넣습니다. Python이나
@@ -87,8 +131,8 @@ editstyle-mcp
 ```
 
 MCP는 개인 보관함과 기본 프리셋의 목록·키워드 검색·원문 조회, 제공된 문서 읽기를 지원합니다. 영상 분석, 모델 호출,
-편집기 조작, 파일 저장은 하지 않습니다. 7개 프리셋은 작성된 시작점이며 실제
-레퍼런스 분석 결과가 아닙니다. 내 스타일은 일반 Markdown 파일로 보관합니다.
+편집기 조작, 파일 저장은 하지 않습니다. 검증된 효과 블록은 프레임 단위 적용 계획으로
+변환할 수 있어요. 기본 프리셋의 효과 값은 실측값으로 간주하지 마세요. 내 스타일은 일반 Markdown 파일로 보관합니다.
 
 ## 무엇을 확인하나요?
 
@@ -116,5 +160,5 @@ python3 scripts/build-skill.py
 ```
 
 `dist/skills/editstyle-skill.zip`에는 스킬, 스타일 템플릿, 편집기 전달 지침과
-7개 프리셋이 포함됩니다. 호스트 자동 설치나 마켓플레이스 등록은 하지 않습니다.
+기본 프리셋 8개가 포함됩니다. 호스트 자동 설치나 마켓플레이스 등록은 하지 않습니다.
 Python wheel에는 경량 `editstyle/` 패키지와 선택 설치용 실험 앱이 포함됩니다.

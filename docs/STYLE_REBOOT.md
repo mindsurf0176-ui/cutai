@@ -105,12 +105,14 @@ Claude Code 등의 stdio MCP 설정 예시입니다. 호스트 설정 방식은
 
 | 도구 | 역할 |
 |---|---|
-| `editstyle_list_styles` | 기존 7개 프리셋 목록 |
+| `editstyle_list_styles` | 기본 프리셋 목록 |
 | `editstyle_search_styles` | 프리셋 키워드 검색 |
 | `editstyle_get_style` | 선택한 프리셋의 전체 원문과 섹션 |
 | `editstyle_read_style` | 호스트가 전달한 Markdown 읽기 |
 | `editstyle_list_saved_styles` | 개인 보관함 목록·키워드 검색 |
 | `editstyle_get_saved_style` | 보관함 ID로 원문과 섹션 읽기 |
+| `editstyle_plan_effects` | 선택 구간·FPS에 맞춘 프레임 단위 효과 계획 (편집기 쓰기 없음) |
+| `editstyle_plan_scenes` | 검토한 발화와 컷으로 리액션 컷을 선택하고 효과 제안 |
 
 모두 읽기 전용입니다. 서버에 파일 경로·API 키를 보낼 필요가 없으며 네트워크로
 영상을 전송하지 않습니다. 스타일 저장은 CLI에서 하고, 영상 관찰과 편집기 실행은 호스트의 다른

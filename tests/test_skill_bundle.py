@@ -20,10 +20,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build-skill.py"
 SKILL_FILES = {
     "SKILL.md", "references/editstyle.md", "references/editor-handoff.md",
-    "assets/EDITSTYLE.template.md",
+    "assets/EDITSTYLE.template.md", "references/effects.md", "references/scenes.md",
 }
 PRESET_IDS = {
-    "cinematic", "cooking-show", "music-video", "podcast-clip",
+    "cinematic", "cooking-show", "music-video", "muhan-sangsa-reaction", "podcast-clip",
     "shorts-reels", "tech-review", "vlog-casual",
 }
 

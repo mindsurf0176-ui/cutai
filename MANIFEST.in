@@ -1,6 +1,7 @@
 prune tests
 include tests/test_style_bridge.py
 include tests/test_style_library.py
+include tests/test_reference_draft.py
 include examples/calm-interview.editstyle.md
 include tests/test_skill_bundle.py
 include tests/test_companion.py
@@ -19,3 +20,8 @@ include docs/COMPANION.md
 include DESIGN.md
 include docs/LEGACY_CUTAI.md
 include docs/legacy-pyproject.toml
+
+include tests/test_effects.py
+include examples/muhan-sangsa-reaction.editstyle.md
+include tests/test_scenes.py
+include examples/muhan-sangsa-scene-target.json
