@@ -7,17 +7,16 @@
   <a href="README.en.md">English</a> ·
   <a href="#바로-시작하기">시작하기</a> ·
   <a href="#프리셋-11종">프리셋</a> ·
-  <a href="docs/STYLE_REBOOT.md">스킬과 MCP 설정</a> ·
-  <a href="LICENSE">MIT</a>
+  <a href="docs/STYLE_REBOOT.md">스킬과 MCP</a>
 </p>
 
-**editstyle**은 영상 편집 규칙을 Markdown 파일 하나에 담습니다. 예를 들어 인터뷰에서 “답변 전 잠깐의 침묵은 살리고, 생각이 끝나는 지점에서 자르기”로 정했다면 [`EDITSTYLE.md` 예시](examples/calm-interview.editstyle.md)처럼 저장하세요. 다음 촬영 때 편집자에게 건네거나 Codex·Claude에 읽혀 새 영상에 맞는 편집안을 만들 수 있습니다.
+**editstyle**은 영상 편집 규칙을 [`EDITSTYLE.md`](examples/calm-interview.editstyle.md) 한 파일에 담습니다. “답변 전 잠깐의 침묵은 살리고, 생각이 끝나는 지점에서 자르기”처럼 적어 두세요. 다음 인터뷰를 편집할 때 편집자에게 건네거나 Codex·Claude에 읽혀 새 편집안을 만들 수 있습니다.
 
 기본 CLI는 모델이나 API 키 없이 로컬에서 실행됩니다. **편집안만 만들 때는 편집기 연결도 필요 없습니다.** 실제 타임라인에 적용할 때는 해당 기능을 지원하는 편집 도구와 사용자 승인이 필요합니다.
 
 ## 바로 시작하기
 
-**먼저 스타일을 읽어 보려면** [내레이션 프리셋](editstyle/presets/narrated-clean.md)을 열어 보세요. 짧은 숨을 얼마나 남기고 한 줄에 자막을 몇 자까지 넣을지 확인할 수 있습니다.
+**먼저 스타일을 읽어 보려면** [내레이션 프리셋](editstyle/presets/narrated-clean.md)을 열어 보세요. 호흡을 남기는 기준과 자막 한 줄의 글자 수를 확인할 수 있습니다.
 
 **에이전트에서 쓰려면** [스킬 폴더](skills/editstyle/) 전체를 [설치 안내](docs/STYLE_REBOOT.md#1-스킬만-사용하기)에 따라 복사하세요. 직접 쓴 스타일 문서와 스킬만으로도 시작할 수 있습니다.
 
@@ -34,7 +33,7 @@ python -m pip install .
 editstyle plan-effects muhan-sangsa-reaction --start-sec 12 --end-sec 14
 ```
 
-### 2초짜리 리액션 컷에 생기는 변화
+### 2초짜리 리액션 컷의 편집안
 
 위 명령은 배너에 그린 편집안을 JSON으로 출력합니다. [리액션 프리셋](editstyle/presets/muhan-sangsa-reaction.md)의 시간과 확대율은 직접 설정한 시험값입니다.
 

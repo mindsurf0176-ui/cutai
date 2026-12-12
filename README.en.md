@@ -7,8 +7,7 @@
   <a href="README.md">한국어</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#11-presets">Presets</a> ·
-  <a href="skills/editstyle/SKILL.md">Agent skill</a> ·
-  <a href="LICENSE">MIT</a>
+  <a href="skills/editstyle/SKILL.md">Skill</a>
 </p>
 
 **editstyle** stores editing decisions in one Markdown file. For an interview, you might keep the pause before a difficult answer and cut only when the speaker finishes a thought. Write that once in [`EDITSTYLE.md`](examples/calm-interview.editstyle.md), then share it with an editor or ask Codex or Claude to plan the next cut.
