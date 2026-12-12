@@ -1,3 +1,5 @@
+include README.en.md
+include assets/editstyle-timeline.svg
 prune tests
 include tests/test_style_bridge.py
 include tests/test_style_library.py

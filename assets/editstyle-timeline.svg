@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="320" viewBox="0 0 1080 320" role="img" aria-labelledby="title desc">
+  <title id="title">editstyle — portable video editing styles</title>
+  <desc id="desc">Reaction shot proposal from 12 to 14 seconds. Scale rises from 100 to 112 percent in 160 milliseconds. The caption runs from 12.12 to 13.22 seconds.</desc>
+  <defs>
+    <linearGradient id="canvas" x2="1" y2=".4">
+      <stop stop-color="#0b1221"/><stop offset="1" stop-color="#101d32"/>
+    </linearGradient>
+    <linearGradient id="cut" x2="1" y2="1">
+      <stop stop-color="#72ecfd"/><stop offset="1" stop-color="#427bff"/>
+    </linearGradient>
+    <linearGradient id="fill" x2="0" y2="1">
+      <stop stop-color="#4b9eff" stop-opacity=".35"/><stop offset="1" stop-color="#4b9eff" stop-opacity=".04"/>
+    </linearGradient>
+    <pattern id="ticks" width="24" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0v7" stroke="#7991b5" stroke-width="2"/>
+    </pattern>
+    <path id="peak" d="M0 0v10m6-18v26m6-36v46m6-40v34m6-22v10m6-17v24m6-28v32m6-22v12m6-26v40m6-44v48m6-34v20m6-14v8m6-10v12m6-18v24m6-21v18m6-12v6"/>
+  </defs>
+
+  <rect width="1080" height="320" rx="22" fill="url(#canvas)"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#f7faff">
+    <path d="M54 87l35 21v53l-35 21Z" fill="url(#cut)"/>
+    <path d="M98 120l36 22-36 22Z" fill="#b096ff"/>
+    <text x="152" y="165" font-size="84" font-weight="700" letter-spacing="-4">editstyle</text>
+    <text x="54" y="223" font-size="26" fill="#c1d2e9" letter-spacing=".2">Portable video editing styles</text>
+  </g>
+
+  <!-- Two seconds at 240 SVG units per second. -->
+  <g transform="translate(542 0)" font-family="SFMono-Regular,Consolas,monospace" font-size="17" fill="#b0c4e0">
+    <text y="56">12.00s</text>
+    <text x="240" y="56" text-anchor="middle">13.00s</text>
+    <text x="480" y="56" text-anchor="end">14.00s</text>
+    <path d="M0 71h480M0 71v205m240-205v205m240-205v205" stroke="#334665"/>
+    <rect y="72" width="480" height="12" fill="url(#ticks)"/>
+    <path d="M0 157l38.4-52H480v65H0Z" fill="url(#fill)"/>
+    <path d="M0 157l38.4-52H480" stroke="#79ceff" stroke-width="3" fill="none"/>
+    <g fill="#a6e2ff" stroke="#101d32" stroke-width="2">
+      <path d="M0 148l9 9-9 9-9-9Z"/><path d="M38.4 96l9 9-9 9-9-9Z"/>
+    </g>
+    <text x="464" y="146" text-anchor="end" fill="#ace0ff">SCALE  112%</text>
+    <rect x="28.8" y="183" width="264" height="39" rx="6" fill="#41366b"/>
+    <rect x="28.8" y="183" width="5" height="39" rx="2" fill="#c5a8ff"/>
+    <text x="48" y="209" fill="#e1d5ff">CAPTION</text>
+    <g transform="translate(3 249)" stroke="#61cbce" stroke-width="3" stroke-linecap="round">
+      <use href="#peak" transform="scale(1 .72)"/><use href="#peak" transform="translate(96) scale(1 .36)"/>
+      <use href="#peak" x="192"/><use href="#peak" transform="translate(288) scale(1 .48)"/>
+      <use href="#peak" transform="translate(384) scale(1 .68)"/>
+    </g>
+    <path d="M172 68h16v10l-7 8v194h-2V86l-7-8Z" fill="#f9fcff"/>
+  </g>
+</svg>

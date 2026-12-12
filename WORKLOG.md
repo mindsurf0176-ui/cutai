@@ -20,3 +20,10 @@
   - `git diff --check` 공백 오류 없음. 원격 `git push`는 수행하지 않음.
 - **남은 일**:
   - `feature/reference-draft` 브랜치 Stage 1 변경분 커밋 및 필요 시 Montic·실제 촬영 레퍼런스 추가 검증.
+
+## 2026-12-13 · EditStyle 개선분 공개와 README 개편
+
+- 사용자 요청 — EditStyle 개선분을 GitHub에 반영하고 현재 기능과 사용법에 맞춰 README를 새로 구성한다.
+- 에이전트 판단 — 공개 기본 브랜치가 두 기능 커밋 뒤에 있어 기존 이력을 보존한 채 반영한다. 실제 효과 계획의 시간과 확대율로 배너를 구성해 영상 없이 같은 결과를 재현할 수 있게 했다. 한국어 안내를 유지하고 영문 안내를 추가했다.
+- 변경 파일 — README.md, README.en.md, assets/editstyle-timeline.svg에 예제와 프리셋 탐색 경로를 넣었다. MANIFEST.in에 영문 문서와 배너를 포함해 소스 배포본에서도 열리도록 했다. docs/STYLE_REBOOT.md와 docs/SKILL_QA.md에 프리셋 11종과 읽기 전용 MCP 도구 10개를 반영했다.
+- 확인 — Ruff, Python 74건, JavaScript 6건, 스킬 ZIP과 개발용 플러그인 빌드, wheel·소스 배포본 빌드 통과. 새 환경에서 두 언어의 README 예제를 실행하고 GitHub Markdown 렌더링을 Chromium 960px·390px에서 확인했다. 실제 편집기에서의 적용과 릴리스 배포는 진행하지 않았다.

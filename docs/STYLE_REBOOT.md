@@ -1,6 +1,6 @@
 # editstyle 스킬·MCP 사용 안내
 
-2026-09-22 · 스킬 우선 개발 버전
+[빠른 시작](../README.md#바로-시작하기) · [프리셋 11종](../README.md#프리셋-11종) · [Montic 연동](../skills/editstyle/references/montic.md)
 
 editstyle은 스타일 정보를 제공합니다. Codex·Claude가 이 정보를 읽고 기존
 편집기 연결을 호출합니다. editstyle 자체 모델 호출은 없으며 실제 편집 실행에는
@@ -48,12 +48,12 @@ python3 scripts/build-skill.py
 `dist/skills/editstyle-skill.zip`을 풀면 `editstyle/` 폴더가 나옵니다. 이 폴더를
 위 스킬 위치에 넣습니다. ZIP은 같은 소스로 재생성할 때 동일한 바이트를 가지며,
 옆의 `checksums.json`으로 무결성을 확인할 수 있습니다.
-소스 스킬에 추가로 7개 프리셋이 `presets/`에 들어 있어 MCP 없이도 읽을 수 있습니다.
+소스 스킬에 추가로 11개 프리셋이 `presets/`에 들어 있어 MCP 없이도 읽을 수 있습니다.
 이 ZIP은 스킬 폴더 묶음이지 네이티브 편집기 플러그인이나 마켓플레이스 플러그인이 아닙니다.
 
 ## 2. 스타일 보관함 CLI와 조회용 MCP 추가하기
 
-Python 3.10+. 패키지는 표준 라이브러리만 쓰고 MCP만 선택 의존성입니다.
+Python 3.10+. 기본 CLI는 표준 라이브러리만 사용합니다. 로컬 영상에서 초안을 만들려면 FFmpeg와 ffprobe를 준비하세요. MCP를 사용하려면 아래와 같이 설치합니다.
 
 ```bash
 python3 -m pip install '.[mcp]'
@@ -112,9 +112,11 @@ Claude Code 등의 stdio MCP 설정 예시입니다. 호스트 설정 방식은
 | `editstyle_list_saved_styles` | 개인 보관함 목록·키워드 검색 |
 | `editstyle_get_saved_style` | 보관함 ID로 원문과 섹션 읽기 |
 | `editstyle_plan_effects` | 선택 구간·FPS에 맞춘 프레임 단위 효과 계획 (편집기 쓰기 없음) |
-| `editstyle_plan_scenes` | 검토한 발화와 컷으로 리액션 컷을 선택하고 효과 제안 |
+| `editstyle_plan_effects_seconds` | 선택 구간의 시작·끝을 초로 받아 확대와 자막 시점 계산 |
+| `editstyle_plan_scenes` | 검토한 발화와 컷으로 리액션 컷을 선택하고 프레임 단위로 효과 제안 |
+| `editstyle_plan_scenes_seconds` | 초 단위 발화와 컷에서 리액션 컷을 골라 효과 제안 |
 
-모두 읽기 전용입니다. 서버에 파일 경로·API 키를 보낼 필요가 없으며 네트워크로
+10개 도구 모두 읽기 전용입니다. 서버에 파일 경로·API 키를 보낼 필요가 없으며 네트워크로
 영상을 전송하지 않습니다. 스타일 저장은 CLI에서 하고, 영상 관찰과 편집기 실행은 호스트의 다른
 도구가 수행하므로 해당 도구의 권한과 데이터 전송 범위는 별도로 확인해야 합니다.
 

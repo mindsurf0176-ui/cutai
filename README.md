@@ -1,164 +1,121 @@
-# editstyle
+<p align="center">
+  <img src="assets/editstyle-timeline.svg" width="100%" alt="editstyle — 2초 리액션 컷에서 112%까지 확대하고 자막을 1.1초간 띄우는 편집 계획">
+</p>
 
-**편집 스타일은 editstyle에, 편집은 쓰던 도구에서.** 이전 이름은 CutAI입니다.
+<p align="center">
+  <strong>한 번 정한 컷의 호흡과 자막 규칙을 다음 영상에도.</strong><br>
+  <a href="README.en.md">English</a> ·
+  <a href="#바로-시작하기">시작하기</a> ·
+  <a href="#프리셋-11종">프리셋</a> ·
+  <a href="docs/STYLE_REBOOT.md">스킬과 MCP 설정</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
 
-컷의 호흡, 자막, 전환, 오디오, 연출 규칙을 `EDITSTYLE.md`에 저장합니다.
-Codex·Claude가 이 스타일을 읽고, 사용자가 연결한 편집기 도구로 다음 영상에
-맞게 적용합니다. editstyle 전용 모델이나 API 키는 필요하지 않습니다.
+**editstyle**은 영상 편집 규칙을 Markdown 파일 하나에 담습니다. 예를 들어 인터뷰에서 “답변 전 잠깐의 침묵은 살리고, 생각이 끝나는 지점에서 자르기”로 정했다면 [`EDITSTYLE.md` 예시](examples/calm-interview.editstyle.md)처럼 저장하세요. 다음 촬영 때 편집자에게 건네거나 Codex·Claude에 읽혀 새 영상에 맞는 편집안을 만들 수 있습니다.
 
-```text
-editstyle 스킬 + EDITSTYLE.md
-            ↓
-       Codex / Claude
-            ↓
-   사용자가 연결한 편집기 MCP
-            ↓
-  Premiere / Resolve / CapCut 등
-```
+기본 CLI는 모델이나 API 키 없이 로컬에서 실행됩니다. **편집안만 만들 때는 편집기 연결도 필요 없습니다.** 실제 타임라인에 적용할 때는 해당 기능을 지원하는 편집 도구와 사용자 승인이 필요합니다.
 
-편집기 MCP는 별도입니다. editstyle이 설치하거나 실행하지 않으며, 연결된
-도구가 없으면 스타일 문서와 편집 지침을 만듭니다. 현재 모든 편집기에서
-자동 편집이 검증되었다는 뜻은 아닙니다.
+## 바로 시작하기
 
-## 스타일을 저장하고 다음 영상에 쓰기
+**먼저 스타일을 읽어 보려면** [내레이션 프리셋](editstyle/presets/narrated-clean.md)을 열어 보세요. 짧은 숨을 얼마나 남기고 한 줄에 자막을 몇 자까지 넣을지 확인할 수 있습니다.
 
-스타일은 일반 Markdown 파일이에요. 편집기나 계정에 묶이지 않아요. 받은 파일의
-출처와 규칙을 확인한 뒤 내 보관함에 넣거나, 빈 템플릿으로 내 스타일을 만들 수 있어요.
+**에이전트에서 쓰려면** [스킬 폴더](skills/editstyle/) 전체를 [설치 안내](docs/STYLE_REBOOT.md#1-스킬만-사용하기)에 따라 복사하세요. 직접 쓴 스타일 문서와 스킬만으로도 시작할 수 있습니다.
+
+> 첨부한 EDITSTYLE.md를 읽고 이 인터뷰에서 줄여도 될 침묵과 남겨야 할 숨을 구분해 줘. 근거가 되는 시간대를 적고, 아직 타임라인은 바꾸지 마.
+
+**직접 실행하려면** Python 3.10 이상에서 다음 명령을 사용하세요. 아래 예제는 영상 파일 없이 실행할 수 있습니다.
 
 ```bash
-# 저장소 루트에서 CLI 설치 (Python 3.10+)
-python3 -m pip install .
+git clone https://github.com/mindsurf0176/editstyle.git
+cd editstyle
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+editstyle plan-effects muhan-sangsa-reaction --start-sec 12 --end-sec 14
+```
 
-# 내 스타일 만들기: 파일을 열어 편집 규칙을 적은 뒤 보관
-editstyle library new "내 브이로그 스타일" -o my-vlog.md
-editstyle library add my-vlog.md --id my-vlog
+### 2초짜리 리액션 컷에 생기는 변화
 
-# 받은 스타일 가져오기: 여기서는 저장소에 포함된 예시 파일 사용
+위 명령은 배너에 그린 편집안을 JSON으로 출력합니다. [리액션 프리셋](editstyle/presets/muhan-sangsa-reaction.md)의 시간과 확대율은 직접 설정한 시험값입니다.
+
+| 시간 | 제안하는 연출 |
+| --- | --- |
+| **12.00 → 12.16초** | 얼굴을 중심으로 기존 크기의 100%에서 112%까지 확대합니다. |
+| **12.12 → 13.22초** | 하단 중앙에 상황 자막을 1.10초 동안 표시합니다. 문구는 장면에 맞게 직접 정합니다. |
+| **12.16 → 14.00초** | 컷이 끝날 때까지 확대율을 유지합니다. |
+
+<details>
+<summary><strong>프레임 단위로 계산하거나 여러 컷 중 하나를 고르려면</strong></summary>
+
+```bash
+editstyle plan-effects muhan-sangsa-reaction \
+  --start-frame 100 --end-frame 140 --fps 30000/1001
+
+editstyle plan-scenes muhan-sangsa-reaction \
+  examples/muhan-sangsa-scene-target.json \
+  --pattern reply-pause-reaction --allow-trial
+```
+
+첫 명령은 100~139프레임에 맞춘 [효과 계획](skills/editstyle/references/effects.md)을 만듭니다. 두 번째 명령은 [가상 발화와 컷 정보](examples/muhan-sangsa-scene-target.json)를 읽고 대답 직후의 리액션 컷을 찾습니다. `--allow-trial`은 아직 검증하지 않은 [장면 규칙](skills/editstyle/references/scenes.md)을 이번 계획에 한해 허용합니다.
+
+</details>
+
+## 프리셋 11종
+
+| 영상 | 먼저 열어 볼 스타일 |
+| --- | --- |
+| 짧은 세로 영상 | [Shorts Punchy](editstyle/presets/shorts-punchy.md) · [Shorts / Reels](editstyle/presets/shorts-reels.md) |
+| 설명과 대화 | [Narrated Clean](editstyle/presets/narrated-clean.md) · [Podcast Clip](editstyle/presets/podcast-clip.md) · [Tech Review](editstyle/presets/tech-review.md) |
+| 여운을 남기는 장면 | [Cinematic Calm](editstyle/presets/cinematic-calm.md) · [Cinematic](editstyle/presets/cinematic.md) |
+| 일상과 요리 | [Vlog Casual](editstyle/presets/vlog-casual.md) · [Cooking Show](editstyle/presets/cooking-show.md) |
+| 음악과 리액션 | [Music Video](editstyle/presets/music-video.md) · [무한상사 리액션](editstyle/presets/muhan-sangsa-reaction.md) |
+
+각 프리셋의 [`Profile` 블록](skills/editstyle/references/profile.md)에는 컷 간격, 전환, 모션, 자막, 오디오, 화면 설정을 숫자와 선택값으로 기록합니다. 직접 만든 문서에서는 정한 항목만 적어도 됩니다. 검증기는 생략한 값을 임의로 채우지 않습니다.
+
+## 내 스타일 만들기
+
+### 레퍼런스 영상에서 초안 뽑기
+
+사용 권한이 있는 로컬 영상과 FFmpeg를 준비하세요. `ffprobe`도 있으면 해상도와 스트림 정보를 함께 확인할 수 있습니다.
+
+```bash
+editstyle draft reference.mp4 --name "인터뷰 초안" -o reference-style.md
+```
+
+처음 **최대 120초**에서 장면 변화 후보를 찾고, 오디오 분석이 가능하면 무음 구간 통계와 음량을 `Evidence`에 기록합니다. 빠른 움직임이나 플래시도 컷으로 잡힐 수 있습니다. 영상을 보면서 후보를 확인한 뒤, 반복해서 쓸 규칙만 `Rhythm`에 옮기세요. 초안은 자동으로 보관되지 않으며 원본 영상과 로컬 경로도 문서에 들어가지 않습니다.
+
+### 스타일을 저장하고 다음 영상에 쓰기
+
+```bash
 editstyle library add examples/calm-interview.editstyle.md --id calm-interview
 editstyle library list "인터뷰"
-
-# 새 작업에 재사용하거나 원본 스타일 파일 공유
 editstyle library brief calm-interview --goal "3분 인터뷰에서 답변의 맥락 살리기" -o brief.md
 editstyle library export calm-interview -o shared-editstyle.md
 ```
 
-편집 지침은 쓰던 편집기 옆에서 참고하거나 편집자·AI에게 전달할 수 있어요.
-자동으로 타임라인을 만들거나 효과를 적용하지는 않아요. 자동 적용은 별도로 연결한
-편집기 도구가 실제로 지원하는 기능에 한해 가능해요.
+`brief.md`는 이번 영상의 편집 지침이고, `shared-editstyle.md`는 다른 작업에서도 쓸 수 있는 원문입니다. 빈 양식으로 시작하려면 `editstyle library new "내 브이로그" -o my-vlog.md`를 실행하세요.
 
-보관함은 기본적으로 `~/.editstyle/styles/`에 저장돼요. 별도 폴더를 쓰려면
-`EDITSTYLE_HOME`에 경로를 지정하세요. 파일을 가져올 때 줄바꿈과 알 수 없는 섹션까지
-그대로 남겨요. 같은 ID는 `--replace`를 명시한 경우에만 바뀌어요.
+기본 보관함은 `~/.editstyle/styles/`입니다. `EDITSTYLE_HOME`으로 위치를 바꿀 수 있으며, 같은 ID의 스타일은 `--replace`를 지정해야 교체됩니다.
 
-## 레퍼런스 영상으로 초안 만들기
+## 편집기와 연결하기
 
-직접 만든 영상이나 사용할 수 있는 로컬 영상에서 편집 리듬을 검토할 초안을 만들어요.
-이 명령에만 FFmpeg가 필요해요. macOS에서는 `brew install ffmpeg`로 설치할 수 있어요.
+- **Montic · OpenFilm** — [연동 안내](skills/editstyle/references/montic.md)에 따라 `film.html`의 초 단위 시간에 맞춰 계획합니다. 원본과 잠긴 트랙을 보존하고 새 타임라인에서 결과를 확인하세요.
+- **Codex · Claude** — `python -m pip install '.[mcp]'` 후 [읽기 전용 MCP 도구 10개](docs/STYLE_REBOOT.md#mcp-설정)를 연결하면 프리셋과 개인 보관함을 조회하고 편집안을 계산할 수 있습니다. 이 서버는 영상을 전송하거나 편집기를 조작하지 않습니다.
+- **다른 편집기** — [편집기 연결 예시](docs/STYLE_REBOOT.md#3-기존-편집기-연결과-함께-사용하기)를 참고하세요. 도구마다 지원하는 효과가 다릅니다. 적용하지 못한 항목은 편집 지침으로 남기세요.
 
-```bash
-editstyle draft reference.mp4 --name "레퍼런스 인터뷰" -o reference-style.md
-# 후보 타임스탬프를 영상에서 확인하고 Rhythm에 재사용할 규칙을 적은 뒤 저장
-editstyle library add reference-style.md --id reference-interview
-```
-
-처음 최대 120초를 분석해 장면 변화 후보와 시점을 기록해요. 빠른 움직임이나 플래시도
-후보에 포함될 수 있고 실제 컷을 놓칠 수도 있어요. 자막, 색보정, 음악, 전환 방식은
-추정하지 않아요. 영상과 로컬 경로는 결과 파일에 들어가지 않고, 영상도 업로드하지 않아요.
-초안은 보관함에 자동 저장되지 않아요.
-
-## LLM으로 무한상사 스타일 쓰기
-
-스킬과 조회용 MCP를 연결한 에이전트에게 이렇게 요청해 보세요.
-
-> 무한상사 스타일을 찾아서 OpenFilm에서 내가 선택한 리액션 숏의 줌과 상황 자막 계획을 만들어줘. 아직 적용하지 마.
-
-에이전트는 `editstyle_search_styles` → `editstyle_get_style` →
-`editstyle_plan_effects` 순서로 스타일과 프레임 값을 가져올 수 있어요.
-선택한 구간과 실제 FPS가 필요하며, 아래 CLI 예제의 번호는 설명용이에요.
-
-```bash
-editstyle search "무한상사 리액션"
-editstyle get muhan-sangsa-reaction
-editstyle plan-effects muhan-sangsa-reaction --start-frame 100 --end-frame 140 --fps 30000/1001
-
-# 또는 검토된 발화·컷 정보로 리액션 컷 선택 (가상 예제)
-editstyle plan-scenes muhan-sangsa-reaction examples/muhan-sangsa-scene-target.json \
-  --pattern reply-pause-reaction --allow-trial
-```
-
-검토된 발화와 컷 정보가 있다면 `plan-scenes`나 MCP의 `editstyle_plan_scenes`로
-강조할 컷을 고를 수 있어요. [장면 계획 규격](skills/editstyle/references/scenes.md)을
-참고하세요. 예제의 시간과 효과 값은 방송 실측값이 아니에요.
-
-계획은 OpenFilm에 자동으로 쓰이지 않아요. 실제 적용은 연결된 편집 도구가
-해당 효과를 지원하고, 사용자가 적용을 요청한 경우에 별도로 진행해요.
-[효과 파일 규격](skills/editstyle/references/effects.md)에서 형식과 단위를 확인하세요.
-
-## 스킬로 시작하기
-
-`skills/editstyle/` 전체 폴더를 호스트의 스킬 폴더에 넣습니다. Python이나
-MCP 없이도 사용자 브리프·직접 제공한 스타일 문서로 시작할 수 있습니다.
-
-- Codex: `~/.agents/skills/editstyle/`
-- Claude Code: `~/.claude/skills/editstyle/`
-
-사용 예:
-
-```text
-이 레퍼런스에서 실제로 확인한 편집 스타일을 EDITSTYLE.md로 저장해줘.
-확인하지 못한 자막·오디오 설정은 추측하지 마.
-
-내 EDITSTYLE.md로 이 인터뷰의 편집 계획을 만들어줘. 아직 적용하지 마.
-
-이 스타일을 연결된 편집기에 적용해줘. 원본은 남기고 새 타임라인을 만들어줘.
-적용한 항목과 지원하지 못한 항목을 구분해줘.
-```
-
-[설치와 연결 안내](docs/STYLE_REBOOT.md) · [스킬 본문](skills/editstyle/SKILL.md)
-
-## 스타일 조회용 CLI / MCP · 선택 설치
-
-기본 패키지는 Python 3.10+ 표준 라이브러리만 사용합니다. FFmpeg·Whisper·
-편집기를 설치하지 않습니다. 아래 명령은 저장소 루트 기준입니다.
-
-```bash
-python3 -m pip install '.[mcp]'
-editstyle list
-editstyle search "cinematic"
-editstyle get cinematic --markdown
-editstyle read /absolute/path/EDITSTYLE.md
-editstyle-mcp
-```
-
-MCP는 개인 보관함과 기본 프리셋의 목록·키워드 검색·원문 조회, 제공된 문서 읽기를 지원합니다. 영상 분석, 모델 호출,
-편집기 조작, 파일 저장은 하지 않습니다. 검증된 효과 블록은 프레임 단위 적용 계획으로
-변환할 수 있어요. 기본 프리셋의 효과 값은 실측값으로 간주하지 마세요. 내 스타일은 일반 Markdown 파일로 보관합니다.
-
-## 무엇을 확인하나요?
-
-- 레퍼런스를 볼 수 있을 때만 시간 근거를 남기며, 관측·추론·취향·미확인을 구분합니다.
-- 편집기 이름이 아닌 실제 연결 도구와 입력 규격을 확인합니다.
-- 제안, 실행했지만 미검증, 확인 완료, 미지원, 실패를 구분해 결과를 보고합니다.
-
-이 흐름은 에이전트가 따르는 스킬 지침입니다. 모든 호스트의 동작을 강제하는
-샌드박스나 자동 품질 보증 장치는 아닙니다. 편집 결과와 스타일 재현 품질은
-실제 영상·편집기에서 별도로 검증해야 합니다.
-
-## 보존한 실험 구현
-
-기존 [BYOK 보조앱](docs/COMPANION.md)과 [Premiere·Resolve 내부 확장](docs/PLUGINS.md)은
-실험용으로 보존했습니다. 현재 주력 경로의 필수 구성요소가 아닙니다.
-`cutai/`와 `desktop/`의 이전 독립 편집기는 [역사 문서](docs/LEGACY_CUTAI.md)에 남겼습니다.
-[제품 방향](docs/PRODUCT_DIRECTION.md)을 참고하세요.
-
-## 개발과 스킬 패키징
+<details>
+<summary><strong>개발 환경과 스킬 ZIP 빌드</strong></summary>
 
 ```bash
 uv sync --extra app --extra mcp --extra dev
-uv run python -m unittest tests.test_style_bridge tests.test_skill_bundle -v
-python3 scripts/build-skill.py
+uv run python -m unittest tests.test_style_bridge tests.test_style_library \
+  tests.test_effects tests.test_scenes tests.test_profile \
+  tests.test_reference_draft tests.test_skill_bundle
+uv run python scripts/build-skill.py
 ```
 
-`dist/skills/editstyle-skill.zip`에는 스킬, 스타일 템플릿, 편집기 전달 지침과
-기본 프리셋 8개가 포함됩니다. 호스트 자동 설치나 마켓플레이스 등록은 하지 않습니다.
-Python wheel에는 경량 `editstyle/` 패키지와 선택 설치용 실험 앱이 포함됩니다.
+`dist/skills/editstyle-skill.zip`에 스킬, 템플릿, 연동 문서, 프리셋 11종이 들어갑니다. 전체 검사 항목은 [CI 설정](.github/workflows/ci.yml)에서 확인할 수 있습니다.
+
+</details>
+
+[실험용 보조앱](docs/COMPANION.md) · [Premiere·Resolve 확장](docs/PLUGINS.md) · [이전 프로젝트 CutAI](docs/LEGACY_CUTAI.md) · [라이선스](LICENSE)
