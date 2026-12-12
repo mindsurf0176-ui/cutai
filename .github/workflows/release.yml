@@ -12,24 +12,45 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Install dependencies
         run: pip install build
 
-      - name: Build package
-        run: python -m build
+      - name: Check tag and package versions
+        run: |
+          python - <<'PYTHON'
+          import os, tomllib
+          from pathlib import Path
+          from editstyle import __version__
+
+          version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+          if version != __version__ or os.environ["GITHUB_REF_NAME"] != f"v{version}":
+              raise SystemExit("Tag and package versions must agree")
+          PYTHON
+
+      - name: Build package and portable skill
+        run: |
+          python -m build
+          python scripts/build-skill.py
+          cd dist
+          cp skills/editstyle-skill.zip .
+          sha256sum *.whl *.tar.gz editstyle-skill.zip > SHA256SUMS
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          generate_release_notes: true
-          files: dist/*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: EditStyle ${{ github.ref_name }}
+          body_path: RELEASE_NOTES_${{ github.ref_name }}.md
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/editstyle-skill.zip
+            dist/SHA256SUMS

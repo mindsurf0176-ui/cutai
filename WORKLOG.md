@@ -27,3 +27,10 @@
 - 에이전트 판단 — 공개 기본 브랜치가 두 기능 커밋 뒤에 있어 기존 이력을 보존한 채 반영한다. 실제 효과 계획의 시간과 확대율로 배너를 구성해 영상 없이 같은 결과를 재현할 수 있게 했다. 한국어 안내를 유지하고 영문 안내를 추가했다.
 - 변경 파일 — README.md, README.en.md, assets/editstyle-timeline.svg에 예제와 프리셋 탐색 경로를 넣었다. MANIFEST.in에 영문 문서와 배너를 포함해 소스 배포본에서도 열리도록 했다. docs/STYLE_REBOOT.md와 docs/SKILL_QA.md에 프리셋 11종과 읽기 전용 MCP 도구 10개를 반영했다.
 - 확인 — Ruff, Python 74건, JavaScript 6건, 스킬 ZIP과 개발용 플러그인 빌드, wheel·소스 배포본 빌드 통과. 새 환경에서 두 언어의 README 예제를 실행하고 GitHub Markdown 렌더링을 Chromium 960px·390px에서 확인했다. 실제 편집기에서의 적용과 릴리스 배포는 진행하지 않았다.
+
+## 2026-12-13 · GitHub Actions Node.js 20 경고 해소와 EditStyle v0.3.0 릴리스
+
+- 사용자 요청 — CI와 릴리스의 Node.js 20 경고를 해결하고 최신 EditStyle을 GitHub에 정식 릴리스한다.
+- 에이전트 판단 — 직전 정식 버전은 v0.2.0이고 Python 개발 버전은 0.3.0a3, 플러그인은 0.3.0이므로 v0.3.0으로 맞췄다. Actions는 Node.js 24 사용을 확인한 커밋에 고정했다. 패키지와 태그가 다르면 게시를 중단하고 스킬 사용자도 바로 받을 수 있게 ZIP과 체크섬을 포함했다.
+- 변경 파일 — .github/workflows/ci.yml과 release.yml의 실행 환경 및 게시 절차, pyproject.toml·editstyle/__init__.py·uv.lock의 버전, README.md·README.en.md의 다운로드 링크와 RELEASE_NOTES_v0.3.0.md의 설치·업그레이드 안내.
+- 확인 — uv 잠금 파일 검사, Ruff, Python 74건, JavaScript 6건, 버전 일치·불일치 검사, wheel·소스 배포본·스킬 ZIP 빌드, SHA-256 및 프리셋 11종 원문 대조, 변경분 비밀값 검사 통과. GitHub 게시 결과는 태그 생성 후 별도로 확인한다.

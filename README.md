@@ -8,6 +8,9 @@
   <a href="#바로-시작하기">시작하기</a> ·
   <a href="#프리셋-11종">프리셋</a> ·
   <a href="docs/STYLE_REBOOT.md">스킬과 MCP</a>
+  <br>
+  <a href="https://github.com/mindsurf0176/editstyle/releases/tag/v0.3.0">v0.3.0</a> ·
+  <a href="https://github.com/mindsurf0176/editstyle/releases/download/v0.3.0/editstyle-skill.zip">스킬 ZIP 다운로드</a>
 </p>
 
 **editstyle**은 영상 편집 규칙을 [`EDITSTYLE.md`](examples/calm-interview.editstyle.md) 한 파일에 담습니다. “답변 전 잠깐의 침묵은 살리고, 생각이 끝나는 지점에서 자르기”처럼 적어 두세요. 다음 인터뷰를 편집할 때 편집자에게 건네거나 Codex·Claude에 읽혀 새 편집안을 만들 수 있습니다.

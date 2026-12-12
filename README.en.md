@@ -8,6 +8,9 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#11-presets">Presets</a> ·
   <a href="skills/editstyle/SKILL.md">Skill</a>
+  <br>
+  <a href="https://github.com/mindsurf0176/editstyle/releases/tag/v0.3.0">v0.3.0</a> ·
+  <a href="https://github.com/mindsurf0176/editstyle/releases/download/v0.3.0/editstyle-skill.zip">Download the skill ZIP</a>
 </p>
 
 **editstyle** stores editing decisions in one Markdown file. For an interview, you might keep the pause before a difficult answer and cut only when the speaker finishes a thought. Write that once in [`EDITSTYLE.md`](examples/calm-interview.editstyle.md), then share it with an editor or ask Codex or Claude to plan the next cut.
